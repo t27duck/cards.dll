@@ -202,7 +202,7 @@ body {
   position: absolute;
   z-index: 100;
   min-width: 15.6em;
-  /* Taller than the screen, as on a phone held sideways, it scrolls to reach the last items. */
+  /* Taller than the screen, as in a very short window, it scrolls to reach the last items. */
   max-height: calc(100dvh - 4px);
   overflow-y: auto;
   margin: 0;
@@ -387,7 +387,7 @@ body {
 
 /*
  * A phone on its side is the one place where the height is the binding constraint and a full
- * seven-row drop-down has to fit between the bar and the bottom of the screen. The floor and
+ * six-row drop-down has to fit between the bar and the bottom of the screen. The floor and
  * the targets both stop lower -- still bigger than the mouse gets, still a row a thumb can
  * pick out, and the title and status bars are trimmed by the block further up as well.
  */

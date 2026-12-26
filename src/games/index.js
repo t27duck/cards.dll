@@ -1,5 +1,5 @@
 /**
- * Every game the app can play, in the order the Game menu lists them.
+ * Every game the app can play, in the order the Play menu lists them.
  */
 import { freecell } from './freecell.js'
 import { golf } from './golf.js'

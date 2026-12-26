@@ -28,7 +28,7 @@ async function arrange(page, columns, homes) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('menuitem', { name: 'Game', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Play', exact: true }).click()
   await page.getByRole('menuitemradio', { name: 'FreeCell' }).click()
   await selectGame(page, 1)
 })
@@ -125,9 +125,10 @@ test('the keyboard reaches the cells and foundations', async ({ page }) => {
   await expect(page.locator('#announcer')).toContainText('Column 8')
 })
 
-test('the last game in the menu can be reached on any screen', async ({ page }) => {
-  await page.getByRole('menuitem', { name: 'Game', exact: true }).click()
-  const last = page.getByRole('menuitemradio', { name: 'FreeCell' })
-  await last.scrollIntoViewIfNeeded()
-  await expect(last).toBeInViewport({ ratio: 1 })
+test('every menu fits on the screen without scrolling', async ({ page }) => {
+  await page.getByRole('menuitem', { name: 'Play', exact: true }).click()
+  await expect(page.getByRole('menuitemradio', { name: 'FreeCell' })).toBeInViewport({ ratio: 1 })
+  // With one menu open, sliding along the bar is enough to open the next.
+  await page.getByRole('menuitem', { name: 'Game', exact: true }).hover()
+  await expect(page.getByRole('menuitem', { name: 'Statistics…' })).toBeInViewport({ ratio: 1 })
 })

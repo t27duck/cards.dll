@@ -687,18 +687,17 @@ export function createApp() {
         { label: 'Options…', action: openOptions },
         { separator: true },
         { label: 'Statistics…', action: openStatistics },
-        // Only worth a section once there is more than one game to choose from.
-        ...(VARIANTS.length > 1
-          ? [
-              { separator: true },
-              ...VARIANTS.map((game) => ({
-                label: game.name,
-                checked: game.id === variant.id,
-                action: () => switchGame(game.id),
-              })),
-            ]
-          : []),
       ],
+    },
+    {
+      id: 'play',
+      label: 'Play',
+      items: () =>
+        VARIANTS.map((game) => ({
+          label: game.name,
+          checked: game.id === variant.id,
+          action: () => switchGame(game.id),
+        })),
     },
     {
       id: 'help',

@@ -1,5 +1,5 @@
 /**
- * The Windows menu bar: Game and Help, with drop-downs that open on click and behave for the
+ * The Windows menu bar: Game, Play and Help, with drop-downs that open on click and behave for the
  * keyboard as well as the mouse. F10, or Alt on its own, opens the first menu from the keyboard.
  */
 

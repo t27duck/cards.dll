@@ -74,7 +74,7 @@ Each solitaire is a *variant* (`src/games/`), described by the interface in
 `src/games/variant.js`: its piles, rules, board layout, keyboard navigation, save format and
 scoring. The UI only ever talks to the current variant, so adding a game means writing its rules
 in `src/engine/` and a variant in `src/games/`, then listing it in `src/games/index.js`. Each game
-keeps its own save and statistics, so switching from the Game menu never loses a hand.
+keeps its own save and statistics, so switching from the Play menu never loses a hand.
 
 - **Klondike** — `src/engine/game.js`, `src/games/klondike.js`
 - **Spider** — `src/engine/spider.js`, `src/games/spider.js`: one, two or four suits, chosen in
@@ -115,7 +115,7 @@ the history if the derivation is ever wanted: `git log --diff-filter=D -- script
 
 ## Playing
 
-Choose the game from the bottom of the **Game** menu. Each game keeps its own hand in progress
+Choose the game from the **Play** menu. Each game keeps its own hand in progress
 and its own statistics, so switching never loses a game.
 
 - **Drag** a card or a run of cards where you want it.
@@ -164,7 +164,8 @@ In Klondike, once no face-down cards remain, the game plays the rest out for you
 ### Menus
 
 **Game** — Deal, Undo, Select Game (deal a specific numbered game again), Deck (choose one of the
-eight card backs), Options, Statistics, and the six games to switch between.
+eight card backs), Options and Statistics.
+**Play** — the six games to switch between.
 **Help** — About.
 
 Options covers the current game's settings and a few shared ones:

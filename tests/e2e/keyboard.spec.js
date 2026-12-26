@@ -122,6 +122,8 @@ test('F10 opens the menu, the arrows walk it and Escape hands focus back', async
 
   // The board ignores the arrows while a menu is open.
   await press(page, 'ArrowRight')
+  await expect(page.getByRole('menu', { name: 'Play' })).toBeVisible()
+  await press(page, 'ArrowRight')
   await expect(page.getByRole('menu', { name: 'Help' })).toBeVisible()
   await expect(cursor(page)).toHaveAttribute('data-pile', 't0')
 

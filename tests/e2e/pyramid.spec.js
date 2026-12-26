@@ -3,7 +3,7 @@ import { cardPoint, dragTo, drawCard, openMenuItem } from './helpers.js'
 
 /** @param {import('@playwright/test').Page} page @param {string} name */
 async function playGame(page, name) {
-  await page.getByRole('menuitem', { name: 'Game', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Play', exact: true }).click()
   await page.getByRole('menuitemradio', { name }).click()
   await page.waitForTimeout(200)
 }
