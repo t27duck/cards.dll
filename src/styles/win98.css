@@ -464,11 +464,13 @@ body {
   margin: 0 0 0.9em;
   padding: 0.73em 0.9em 0.9em;
   border: 1px solid var(--shadow);
-  box-shadow: 1px 1px 0 var(--highlight) inset, -1px -1px 0 var(--highlight);
+  box-shadow: inset 1px 1px 0 var(--highlight), 1px 1px 0 var(--highlight);
 }
 
 .fieldset legend {
   padding: 0 0.36em;
+  /* The border breaks for the legend by itself, but the shadows that etch it do not. */
+  background: var(--face);
 }
 
 .field {
