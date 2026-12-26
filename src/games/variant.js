@@ -6,8 +6,8 @@
  * game is saved, how it is scored and how it ends. Adding a game is writing one of these.
  *
  * Pile ids follow one convention across every game, because the board, the drag code and the
- * layout read meaning from them: `stock`, `waste`, `f<n>` for foundations and `t<n>` for
- * tableau columns.
+ * layout read meaning from them: `stock`, `waste`, `c<n>` for free cells, `f<n>` for foundations
+ * and `t<n>` for tableau columns.
  */
 
 /** @typedef {import('../engine/deck.js').Card} Card */
@@ -16,7 +16,7 @@
 /** @typedef {import('../ui/layout.js').Layout} Layout */
 /** @typedef {import('../ui/layout.js').LayoutSpec} LayoutSpec */
 /** @typedef {import('../ui/cursor.js').Navigation} Navigation */
-/** @typedef {'stock'|'waste'|'foundation'|'tableau'} PileKind */
+/** @typedef {'stock'|'waste'|'cell'|'foundation'|'tableau'} PileKind */
 
 /**
  * The fields every game's state carries, whatever else it holds. The app reads these directly.
@@ -76,6 +76,9 @@
  * @property {(state: any) => void} forceWin the Konami code's payoff
  * @property {(state: any) => boolean} [canAutoFinish]
  * @property {(state: any, context: { idle: number }) => boolean} [autoFinishStep]
+ * @property {'autoFinish'|'freecellAutoPlay'} [autoFinishSetting] the setting that turns it on;
+ *   `autoFinish` unless a game says otherwise
+ * @property {string} [autoFinishMessage] what is read out as it starts
  *
  * @property {(width: number, height: number, state: any) => Layout} computeLayout the board's
  *   geometry for the space available

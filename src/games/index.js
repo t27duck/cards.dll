@@ -1,6 +1,7 @@
 /**
  * Every game the app can play, in the order the Game menu lists them.
  */
+import { freecell } from './freecell.js'
 import { golf } from './golf.js'
 import { klondike } from './klondike.js'
 import { pyramid } from './pyramid.js'
@@ -10,7 +11,7 @@ import { tripeaks } from './tripeaks.js'
 /** @typedef {import('./variant.js').Variant} Variant */
 
 /** @type {Variant[]} */
-export const VARIANTS = [klondike, spider, pyramid, tripeaks, golf]
+export const VARIANTS = [klondike, spider, pyramid, tripeaks, golf, freecell]
 
 /**
  * @param {string} id

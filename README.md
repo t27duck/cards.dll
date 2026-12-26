@@ -1,6 +1,6 @@
 # SOL.EXE
 
-Solitaire for the web, built to play the way the Windows versions did. Five games share the
+Solitaire for the web, built to play the way the Windows versions did. Six games share the
 same cards, the eight original card backs, and the bouncing-card cascade when you win:
 
 - **Klondike**: draw one or three, Standard and Vegas scoring, and a timed game with the
@@ -10,6 +10,8 @@ same cards, the eight original card backs, and the bouncing-card cascade when yo
 - **TriPeaks**: clear three peaks in runs, with the classic Windows scoring.
 - **Golf**: clear seven columns onto the waste, scored like golf, laid out like the Windows
   Entertainment Pack's.
+- **FreeCell**: every card dealt face up, with four free cells to work through. Game numbers
+  deal the same games Windows FreeCell did.
 
 It installs to a device as a web app and, once loaded, works with no network at all. The same
 board plays on a desktop, and on a phone held either way up.
@@ -85,6 +87,9 @@ keeps its own save and statistics, so switching from the Game menu never loses a
 - **Golf** — `src/engine/golf.js`, `src/games/golf.js`: play a column's last card one above or
   below the waste; King and Ace wrapping round, Kings blocking, and once, three times or unlimited through the
   deck, chosen in Options. Its score is golf's, so the statistics keep the lowest
+- **FreeCell** — `src/engine/freecell.js`, `src/games/freecell.js`: dealt with Microsoft's own
+  shuffle, so the numbered games match Windows'; sends spare cards home by itself unless
+  turned off in Options
 
 ### Card art
 
@@ -131,6 +136,11 @@ How each game differs:
 - **Golf**: tap the last card of a column one above or below the top of the waste to play it.
   The score is the cards left in the columns, so lower is better; clear them all and each card
   still in the stock takes one off. A redeal turns the waste back over, all but its top card.
+- **FreeCell**: build columns down in alternating colours; any card may go in an empty column.
+  A run moves together if there are enough free cells and empty columns to walk it over a card
+  at a time. Double-click or right-click a card to send it home or, if it cannot go yet, to a
+  free cell. Cards nothing else can need go home by themselves, and one undo takes them back
+  along with the move before them. Cards that are home stay there.
 
 ### Keyboard
 
@@ -139,7 +149,7 @@ How each game differs:
   cards to choose how many to pick up.
 - **Space** or **Enter** picks up the cards under the cursor and puts them down again, or turns
   the deck.
-- **F** sends the card under the cursor to a foundation.
+- **F** sends the card under the cursor to a foundation, as a double-click would.
 - **Escape** puts picked-up cards back.
 - **F10** or **Alt** opens the menus; the arrow keys walk them and Escape returns to the board.
 
@@ -154,7 +164,7 @@ In Klondike, once no face-down cards remain, the game plays the rest out for you
 ### Menus
 
 **Game** — Deal, Undo, Select Game (deal a specific numbered game again), Deck (choose one of the
-eight card backs), Options, Statistics, and the five games to switch between.
+eight card backs), Options, Statistics, and the six games to switch between.
 **Help** — About.
 
 Options covers the current game's settings and a few shared ones:
@@ -165,6 +175,7 @@ Options covers the current game's settings and a few shared ones:
 - **Pyramid**: draw one or three, and once, three times or unlimited through the deck.
 - **Golf**: once, three times or unlimited through the deck, whether King and Ace wrap, and
   whether nothing may be played on a King.
+- **FreeCell**: whether spare cards go home by themselves.
 - **Every game**: the timed game, the status bar, and dragging an outline instead of the cards.
 
 Everything is remembered in local storage, along with your statistics and the game you are in

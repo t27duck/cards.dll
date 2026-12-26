@@ -38,6 +38,7 @@ const keyFor = (base, gameId) => (gameId === 'klondike' ? base : `${base}.${game
  * @property {boolean} golfWrap whether Golf counts King and Ace as neighbours
  * @property {boolean} golfKingsBlock whether nothing may be played on a King in Golf
  * @property {number} golfPasses times through the deck Golf allows: 1, 3, or 0 for no limit
+ * @property {boolean} freecellAutoPlay send cards home in FreeCell once nothing can need them
  */
 
 /** @type {Settings} */
@@ -57,6 +58,7 @@ export const DEFAULT_SETTINGS = {
   golfWrap: false,
   golfKingsBlock: false,
   golfPasses: 1,
+  freecellAutoPlay: true,
 }
 
 /**

@@ -70,6 +70,8 @@ const RESERVE_STEPS = stepsIn(6, 13)
  * @property {number} [panel] width, in cards, of a panel centred in the row (Spider's score box)
  * @property {number} reserveSteps how long a column the cards are sized and the fan spaced
  *   for; see {@link RESERVE_STEPS}. A column longer than this tightens its own fan to fit.
+ * @property {number} [fanMin] the fan, of card height, a reserve-length column is guaranteed
+ *   room for, where a game needs more of each covered card to show than most
  */
 
 /** @type {LayoutSpec} */
@@ -111,7 +113,7 @@ export function computeLayout(width, height, columns, spec = KLONDIKE_LAYOUT) {
 
   // Top row + row gap + a reserve-length column at its tightest fan, plus padding above and
   // below. Note what is absent: the columns. The card size answers to the viewport alone.
-  const byHeight = height / (CARD_RATIO * (2 + 2 * PAD_Y + ROW_GAP + reserve * FAN_UP_MIN))
+  const byHeight = height / (CARD_RATIO * (2 + 2 * PAD_Y + ROW_GAP + reserve * (spec.fanMin ?? FAN_UP_MIN)))
 
   const cardW = Math.max(MIN_CARD_W, Math.min(byWidth, byHeight, MAX_CARD_W))
   const cardH = cardW * CARD_RATIO

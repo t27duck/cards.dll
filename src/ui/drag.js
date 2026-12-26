@@ -97,6 +97,7 @@ export function createDragController(options) {
     const geometry = board.layout
     if (!geometry) return false
     const origin = geometry.piles.stock
+    if (!origin) return false // FreeCell has none
     return (
       at.x >= origin.x &&
       at.x <= origin.x + geometry.cardW &&
@@ -376,6 +377,10 @@ export function createDragController(options) {
     /** @returns {Readonly<typeof selection>} the cards picked up and waiting to be placed */
     get selection() {
       return selection
+    },
+    /** @returns {boolean} whether any cards are pressed, dragged or selected */
+    get holding() {
+      return gesture !== null || selection !== null
     },
     /** @returns {boolean} whether a drag is in progress */
     get dragging() {

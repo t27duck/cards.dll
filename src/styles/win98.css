@@ -202,6 +202,9 @@ body {
   position: absolute;
   z-index: 100;
   min-width: 15.6em;
+  /* Taller than the screen, as on a phone held sideways, it scrolls to reach the last items. */
+  max-height: calc(100dvh - 4px);
+  overflow-y: auto;
   margin: 0;
   padding: 0.2em;
   list-style: none;

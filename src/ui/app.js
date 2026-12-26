@@ -198,7 +198,7 @@ export function createApp() {
     }
 
     if (
-      settings.autoFinish &&
+      autoFinishOn() &&
       variant.canAutoFinish?.(state) &&
       autoFinishHeld !== positionKey(state)
     ) {
@@ -328,11 +328,16 @@ export function createApp() {
       .join('|')
   }
 
+  const autoFinishOn = () => settings[variant.autoFinishSetting ?? 'autoFinish']
+
   function startAutoFinish() {
     if (autoFinish !== null) return
-    announce('Playing out the remaining cards')
+    announce(variant.autoFinishMessage ?? 'Playing out the remaining cards')
     const context = { idle: 0 }
     autoFinish = window.setInterval(() => {
+      // Wait for a card in the player's hand: playing it, or one near it, would pull the pile
+      // out from under them.
+      if (drag.holding) return
       if (!variant.autoFinishStep?.(state, context)) {
         stopAutoFinish()
         autoFinishHeld = positionKey(state)
@@ -521,7 +526,7 @@ export function createApp() {
     settings = next
     saveSettings(settings)
     // apply() only ever starts an auto-finish, so one already playing has to be stopped here.
-    if (!settings.autoFinish) stopAutoFinish()
+    if (!autoFinishOn()) stopAutoFinish()
     status.setVisible(settings.statusBar)
 
     if (needsDeal) deal()
