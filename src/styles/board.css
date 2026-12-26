@@ -293,6 +293,19 @@
   gap: 0.5em;
 }
 
+/* --- FreeCell -------------------------------------------------------------------------- */
+
+/* Marks where the Aces go, to tell the foundations from the free cells beside them. */
+.board[data-game="freecell"] .pile--foundation::after {
+  content: "A" / "";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgb(255 255 255 / 0.3);
+  font-size: calc(var(--card-w) * 0.5);
+}
+
 /* --- Golf ------------------------------------------------------------------------------ */
 
 /* A cleared column is simply gone, as in the Windows Entertainment Pack. */

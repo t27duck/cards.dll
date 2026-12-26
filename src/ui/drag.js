@@ -28,6 +28,8 @@ const DOUBLE_TAP_MS = 320
  * @param {(pileId: string) => boolean} options.onSendToFoundation
  * @param {() => void} options.onChange called after anything that alters the game
  * @param {() => void} [options.onSelect] called when cards are picked up or put back
+ * @param {(reason: string) => void} [options.onRefuse] called with why a move was turned down,
+ *   when the game has something to say about it
  * @param {() => boolean} options.isBlocked true while something else owns the board, such as
  *   the win cascade
  */
@@ -85,6 +87,17 @@ export function createDragController(options) {
     const moved = onMove(selection.from, toId, selection.cards.length)
     if (moved) finish()
     return moved
+  }
+
+  /**
+   * Tells the player why cards would not move, if the game can say.
+   * @param {string} from
+   * @param {number} count
+   * @param {string} [to]
+   */
+  function explain(from, count, to) {
+    const reason = getVariant().moveRefusal?.(getState(), from, count, to)
+    if (reason) options.onRefuse?.(reason)
   }
 
   /**
@@ -204,12 +217,13 @@ export function createDragController(options) {
   }
 
   /**
-   * The legal drop target the dragged stack covers most of.
+   * The drop target the dragged stack covers most of: the legal ones only, unless told otherwise.
    * @param {NonNullable<typeof gesture>} active
    * @param {number} dx
    * @param {number} dy
+   * @param {boolean} [anyPile]
    */
-  function targetUnder(active, dx, dy) {
+  function targetUnder(active, dx, dy, anyPile = false) {
     const state = getState()
     const geometry = board.layout
     if (!geometry) return null
@@ -225,7 +239,7 @@ export function createDragController(options) {
     let best = null
     let bestOverlap = 0
     for (const target of board.dropTargets(state)) {
-      if (!canMove(state, active.from, target.id, active.cards.length)) continue
+      if (!anyPile && !canMove(state, active.from, target.id, active.cards.length)) continue
 
       const overlapX = Math.min(card.x + card.width, target.x + target.width) - Math.max(card.x, target.x)
       const overlapY = Math.min(card.y + card.height, target.y + target.height) - Math.max(card.y, target.y)
@@ -256,6 +270,7 @@ export function createDragController(options) {
 
     const at = pointAt(event)
     const target = targetUnder(active, at.x - active.startX, at.y - active.startY)
+    const aimedAt = target ?? targetUnder(active, at.x - active.startX, at.y - active.startY, true)
 
     board.releaseDrag(active.cards)
     board.highlightDrop(null)
@@ -263,6 +278,7 @@ export function createDragController(options) {
     // Whether or not the drop was legal, re-rendering animates the cards to where they belong.
     if (target) onMove(active.from, target, active.cards.length)
     finish()
+    if (!target && aimedAt) explain(active.from, active.cards.length, aimedAt)
   }
 
   /**
@@ -304,7 +320,11 @@ export function createDragController(options) {
     const takeable = index >= 0 && index < length && canTake(state, pileId, length - index)
 
     if (!takeable) {
-      if (!dropSelectionOn(pileId)) clearSelection()
+      const held = selection
+      if (dropSelectionOn(pileId)) return
+      clearSelection()
+      if (held) explain(held.from, held.cards.length, pileId)
+      else if (index >= 0) explain(pileId, length - index)
       return
     }
 

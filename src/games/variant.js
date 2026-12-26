@@ -62,6 +62,9 @@
  * @property {(state: any, fromId: string, count: number) => boolean} canTake
  * @property {(state: any, fromId: string, toId: string, count: number) => boolean} canMove
  * @property {(state: any, fromId: string, toId: string, count: number) => boolean} move
+ * @property {(state: any, fromId: string, count: number, toId?: string) => string|null} [moveRefusal]
+ *   why cards that look movable are not, for the status bar when picking them up or putting them
+ *   on a pile fails; `null` when the rules make it plain
  * @property {(state: any) => boolean} draw what clicking the stock does
  * @property {(state: any) => string|null} [drawRefusal] why the stock cannot be used right now,
  *   for the status bar when a click on it does nothing
@@ -94,7 +97,8 @@
  *
  * @property {(state: any, settings: Settings, stats: Stats) => string|null} scoreText `null` hides the score
  * @property {(state: any) => string} winMessage
- * @property {(state: any) => number|null} bestScore the score a win puts up for "best", if any
+ * @property {(state: any) => number|null} [bestScore] the score a win puts up for "best", if any;
+ *   left out by a game that is never scored
  * @property {boolean} [lowScoreWins] the lower score is the better, as in Golf, so the statistics
  *   keep the lowest
  * @property {(state: any, settings: Settings, stats: Stats) => boolean} [settle] banks anything a

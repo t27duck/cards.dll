@@ -132,3 +132,37 @@ test('every menu fits on the screen without scrolling', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Game', exact: true }).hover()
   await expect(page.getByRole('menuitem', { name: 'Statistics…' })).toBeInViewport({ ratio: 1 })
 })
+
+test('explains a run too long to move', async ({ page }) => {
+  await arrange(page, [['KS', 'QH'], ['KH', 'QS'], ['KC'], ['KD'], ['QC'], ['QD'], ['JS'], ['JH']], { S: 10, H: 10, C: 11, D: 11 })
+  await page.evaluate(() => {
+    const { state } = globalThis.solitaire
+    state.cells = [state.tableau[2].splice(0), state.tableau[3].splice(0), state.tableau[4].splice(0), state.tableau[5].splice(0)]
+    globalThis.solitaire.refresh()
+  })
+  await page.waitForTimeout(250)
+  const from = await cardPoint(page, 'KS')
+  const empty = await pilePoint(page, 't2')
+  // Four empty columns: sixteen cards may move, so fill all but one.
+  await page.evaluate(() => {
+    const { state } = globalThis.solitaire
+    state.tableau[3] = state.foundations[0].splice(9)
+    state.tableau[4] = state.foundations[1].splice(9)
+    state.tableau[5] = state.foundations[2].splice(10)
+    globalThis.solitaire.refresh()
+  })
+  await page.waitForTimeout(250)
+  await dragTo(page, from, empty)
+  await expect(page.locator('#status-message')).toHaveText('Only room to move 1 card to an empty column, not 2.')
+  await page.mouse.click(from.x, from.y)
+  await page.mouse.click(empty.x, empty.y)
+  await expect(page.locator('#status-message')).toHaveText('Only room to move 1 card to an empty column, not 2.')
+})
+
+test('statistics leave out what FreeCell does not keep', async ({ page }) => {
+  await openMenuItem(page, 'Game', 'Statistics…')
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('Best time')
+  await expect(dialog).not.toContainText('Best score')
+  await expect(dialog).not.toContainText('Vegas balance')
+})

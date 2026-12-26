@@ -11,6 +11,7 @@ import {
   forceWin,
   isStuck,
   maxRun,
+  moveRefusal,
   move,
   sendAway,
   undo,
@@ -113,6 +114,32 @@ describe('moving', () => {
     expect(maxRun(state)).toBe(2)
     expect(canMove(state, 't1', 't0', 2)).toBe(true)
     expect(canMove(state, 't1', 't7', 2)).toBe(false)
+  })
+})
+
+describe('explaining a refused run', () => {
+  it('says how many cards there is room for', () => {
+    const state = table({
+      columns: ['10H', '9S 8H 7S', '4D', 'KH', 'KD', '2C', '2S', '2H'],
+      cells: ['KC', 'KS', 'QC'],
+    })
+    expect(moveRefusal(state, 't1', 3)).toBe('Only room to move 2 cards at a time, not 3.')
+    expect(moveRefusal(state, 't1', 2)).toBeNull()
+  })
+
+  it('counts an empty column differently when it is where the run is going', () => {
+    const state = table({
+      columns: ['10H', '9S 8H', '4D', 'KH', 'KD', '2C', '2S'],
+      cells: ['KC', 'KS', 'QC', 'QS'],
+    })
+    expect(moveRefusal(state, 't1', 2, 't7')).toBe('Only room to move 1 card to an empty column, not 2.')
+    expect(moveRefusal(state, 't1', 2, 't0')).toBeNull()
+  })
+
+  it('stays quiet when length is not the trouble', () => {
+    const state = table({ columns: ['9S 8S', '4D'], cells: ['KC', 'KS', 'QC', 'QS'] })
+    expect(moveRefusal(state, 't0', 2)).toBeNull()
+    expect(moveRefusal(state, 't0', 1, 't1')).toBeNull()
   })
 })
 

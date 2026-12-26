@@ -192,6 +192,33 @@ export function canMove(state, fromId, toId, count = 1) {
   }
 }
 
+/**
+ * Why a run cannot be picked up, or put on a pile, when all that stops it is its length.
+ * @param {FreeCellState} state
+ * @param {string} fromId
+ * @param {number} count
+ * @param {string} [toId]
+ * @returns {string|null}
+ */
+export function moveRefusal(state, fromId, count, toId) {
+  if (state.status !== 'playing' || fromId === toId || pileKind(fromId) !== 'tableau') return null
+  const from = getPile(state, fromId)
+  if (!isMovableRun(from, from.length - count)) return null
+
+  let toEmpty = false
+  if (toId !== undefined) {
+    if (pileKind(toId) !== 'tableau') return null
+    const target = getPile(state, toId)
+    toEmpty = target.length === 0
+    if (!toEmpty && !canStackOnTableau(from[from.length - count], topOf(target))) return null
+  }
+
+  const limit = maxRun(state, toEmpty)
+  if (count <= limit) return null
+  const cards = limit === 1 ? '1 card' : `${limit} cards`
+  return `Only room to move ${cards}${toEmpty ? ' to an empty column' : ' at a time'}, not ${count}.`
+}
+
 /** @param {FreeCellState} state */
 export function isWon(state) {
   return state.foundations.every((pile) => pile.length === 13)

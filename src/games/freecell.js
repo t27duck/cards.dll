@@ -16,6 +16,7 @@ import {
   getPile,
   isStuck,
   move,
+  moveRefusal,
   pileKind,
   sendAway,
   setElapsed,
@@ -76,6 +77,7 @@ export const freecell = {
   canTake,
   canMove,
   move,
+  moveRefusal,
   // Every card is dealt at the start: there is no stock.
   draw: () => false,
   stockMarker: () => null,
@@ -127,7 +129,6 @@ export const freecell = {
   // FreeCell was never scored; Windows counted down the cards left to send home instead.
   scoreText: (/** @type {FreeCellState} */ state) => `Cards left: ${cardsLeft(state)}`,
   winMessage: () => 'You win! Deal again?',
-  bestScore: () => null,
 
   options: {
     build: (settings, common) => [

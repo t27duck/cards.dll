@@ -251,7 +251,7 @@ export function createApp() {
     } else {
       stats.streak = 0
     }
-    const best = variant.bestScore(state)
+    const best = variant.bestScore?.(state) ?? null
     if (best !== null) {
       if (!variant.lowScoreWins) stats.bestScore = Math.max(stats.bestScore, best)
       // Every game of a low-scoring variant has a score, so its first sets the record outright.
@@ -436,6 +436,7 @@ export function createApp() {
     onSendToFoundation: (pileId) => variant.sendToFoundation(state, pileId),
     onChange: apply,
     onSelect: markPlayable,
+    onRefuse: (reason) => status.setMessage(reason),
     isBlocked: () => cascade.running,
   })
 
@@ -586,8 +587,11 @@ export function createApp() {
       ['Current streak', String(stats.streak)],
       ['Best streak', String(stats.bestStreak)],
       ['Best time', stats.bestTime ? formatTime(stats.bestTime) : '—'],
-      ['Best score', variant.lowScoreWins && stats.played === 0 ? '—' : String(stats.bestScore)],
-      ['Vegas balance', `$${stats.vegasTotal}`],
+      // Only what the game keeps: FreeCell has no score, and only Klondike a balance.
+      ...(variant.bestScore
+        ? [['Best score', variant.lowScoreWins && stats.played === 0 ? '—' : String(stats.bestScore)]]
+        : []),
+      ...(variant.settle ? [['Vegas balance', `$${stats.vegasTotal}`]] : []),
     ]
 
     const table = document.createElement('table')
