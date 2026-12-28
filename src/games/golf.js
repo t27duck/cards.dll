@@ -23,6 +23,7 @@ import { PASS_LIMITS, passLimit } from '../engine/pyramid.js'
 import { deserializeGolf, serializeGolf } from '../engine/golf-serialize.js'
 import { CARD_RATIO, cardOffsets } from '../ui/layout.js'
 import { field, fieldset } from '../ui/dialogs.js'
+import { golfHelp } from '../help/golf.js'
 import { gatheredCascade, gatheredOffsets, gatheredOrder, withGatherPiles } from './gather.js'
 
 /** @typedef {import('./variant.js').Variant} Variant */
@@ -100,6 +101,7 @@ export const golf = {
   name: 'Golf',
   title: 'Golf',
   blurb: 'Golf solitaire: clear seven columns by playing cards one higher or lower.',
+  help: golfHelp,
 
   deal: (settings, gameNumber) =>
     createGolf({

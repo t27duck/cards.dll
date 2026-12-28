@@ -26,6 +26,7 @@ import { deserializeGame, serializeGame } from '../engine/serialize.js'
 import { cardOffsets, columnProfile, computeLayout } from '../ui/layout.js'
 import { KLONDIKE_NAVIGATION } from '../ui/cursor.js'
 import { field, fieldset } from '../ui/dialogs.js'
+import { klondikeHelp } from '../help/klondike.js'
 
 /** @typedef {import('./variant.js').Variant} Variant */
 /** @typedef {import('../engine/game.js').GameState} GameState */
@@ -51,6 +52,7 @@ export const klondike = {
   name: 'Klondike',
   title: 'Solitaire',
   blurb: 'Klondike solitaire, the way Windows played it.',
+  help: klondikeHelp,
 
   deal: (settings, gameNumber) =>
     createGame({

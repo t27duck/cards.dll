@@ -60,6 +60,7 @@ comments and checked on demand by `npm run typecheck`.
 ```
 src/engine/   the rules, scoring and undo. No DOM, no browser APIs; this is what the unit
               tests exercise.
+src/help/     the text of the Help window, by game, and the topics they share.
 src/ui/       rendering, pointer handling, menus and dialogs.
 src/state/    local storage: options, statistics, and the game in progress.
 src/assets/   the card art (see below).
@@ -73,8 +74,9 @@ that saves, redraws and checks for a win.
 Each solitaire is a *variant* (`src/games/`), described by the interface in
 `src/games/variant.js`: its piles, rules, board layout, keyboard navigation, save format and
 scoring. The UI only ever talks to the current variant, so adding a game means writing its rules
-in `src/engine/` and a variant in `src/games/`, then listing it in `src/games/index.js`. Each game
-keeps its own save and statistics, so switching from the Play menu never loses a hand.
+in `src/engine/`, its Help in `src/help/` and a variant in `src/games/`, then listing it in
+`src/games/index.js`. Each game keeps its own save and statistics, so switching from the Play
+menu never loses a hand.
 
 - **Klondike** — `src/engine/game.js`, `src/games/klondike.js`
 - **Spider** — `src/engine/spider.js`, `src/games/spider.js`: one, two or four suits, chosen in
@@ -122,7 +124,7 @@ and its own statistics, so switching never loses a game.
 - **Double-click** or **right-click** a card to send it to a foundation.
 - **Tap** a card and then tap where it should go — the way to play on a touch screen.
 - Click the deck to turn cards; click the empty deck to turn the waste back over.
-- `F2` deals a new game, `Ctrl+Z` takes a move back.
+- `F1` opens Help, `F2` deals a new game, `Ctrl+Z` takes a move back.
 
 How each game differs:
 
@@ -166,7 +168,9 @@ In Klondike, once no face-down cards remain, the game plays the rest out for you
 **Game** — Deal, Undo, Select Game (deal a specific numbered game again), Deck (choose one of the
 eight card backs), Options and Statistics.
 **Play** — the six games to switch between.
-**Help** — About.
+**Help** — Contents (`F1`), How to Play, Keyboard and About. The Help window can stay open beside the
+game; on a phone it fills the screen. Each game has topics of its own, beside
+the ones they share.
 
 Options covers the current game's settings and a few shared ones:
 

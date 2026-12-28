@@ -23,6 +23,7 @@ import { createDragController } from './drag.js'
 import { createKeyboardController } from './keyboard.js'
 import { createAnnouncer } from './announce.js'
 import { confirmDialog, field, showDialog, showMessage } from './dialogs.js'
+import { createHelpWindow } from './help.js'
 import { createMenuBar } from './menu.js'
 import { createStatusBar, formatTime } from './statusbar.js'
 import { createCascade } from './winanim.js'
@@ -414,6 +415,7 @@ export function createApp() {
     celebrated = state.status === 'won'
     autoFinishHeld = null
     applyTitle()
+    help.refresh()
     // The new game's piles go straight to where they belong, rather than flying in from the old.
     render({ animate: false })
     keys?.reset()
@@ -676,6 +678,11 @@ export function createApp() {
     return showDialog({ title: `About ${variant.title}`, body })
   }
 
+  const help = createHelpWindow({
+    host: /** @type {HTMLElement} */ (document.getElementById('dialogs')),
+    getVariant: () => variant,
+  })
+
   // --- menus and keys --------------------------------------------------------------------
 
   const menus = createMenuBar(elements.menubar, [
@@ -706,7 +713,13 @@ export function createApp() {
     {
       id: 'help',
       label: 'Help',
-      items: () => [{ label: `About ${variant.title}…`, action: openAbout }],
+      items: () => [
+        { label: 'Contents', shortcut: 'F1', action: () => help.open() },
+        { label: 'How to Play', action: () => help.open('playing') },
+        { label: 'Keyboard', action: () => help.open('keyboard') },
+        { separator: true },
+        { label: `About ${variant.title}…`, action: openAbout },
+      ],
     },
   ])
 
@@ -734,7 +747,13 @@ export function createApp() {
       return
     }
 
-    if (event.key === 'F2') {
+    if (event.key === 'F1') {
+      // Kept from the browser even when there is nothing to do, or its own help would open.
+      event.preventDefault()
+      menus.close()
+      // A dialog makes everything behind it unusable, and Help would be behind it.
+      if (!document.querySelector('dialog[open]')) help.open()
+    } else if (event.key === 'F2') {
       event.preventDefault()
       newGame()
     } else if (event.key === 'z' && (event.ctrlKey || event.metaKey)) {

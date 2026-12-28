@@ -202,7 +202,10 @@ export function draw(state) {
     if (!canRecycle(state)) return false
 
     const count = state.waste.length
-    const scoreDelta = addScore(state, recycleScore(state.scoring, state.drawCount, state.score))
+    const scoreDelta = addScore(
+      state,
+      recycleScore(state.scoring, state.drawCount, state.score, state.passes),
+    )
     while (state.waste.length > 0) {
       const card = /** @type {Card} */ (state.waste.pop())
       card.faceUp = false

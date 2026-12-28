@@ -24,6 +24,7 @@ import {
 import { deserializeTriPeaks, serializeTriPeaks } from '../engine/tripeaks-serialize.js'
 import { CARD_RATIO } from '../ui/layout.js'
 import { fieldset } from '../ui/dialogs.js'
+import { tripeaksHelp } from '../help/tripeaks.js'
 import { gatheredCascade, gatheredOffsets, gatheredOrder, withGatherPiles } from './gather.js'
 
 /** @typedef {import('./variant.js').Variant} Variant */
@@ -100,6 +101,7 @@ export const tripeaks = {
   name: 'TriPeaks',
   title: 'TriPeaks',
   blurb: 'TriPeaks solitaire: clear three peaks by playing cards one higher or lower.',
+  help: tripeaksHelp,
 
   deal: (settings, gameNumber) => createTriPeaks({ gameNumber, timed: settings.timed }),
   dealSettings: ['timed'],

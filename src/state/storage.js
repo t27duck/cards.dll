@@ -56,7 +56,7 @@ export const DEFAULT_SETTINGS = {
   pyramidDraw: 3,
   pyramidPasses: 0,
   golfWrap: false,
-  golfKingsBlock: false,
+  golfKingsBlock: true,
   golfPasses: 1,
   freecellAutoPlay: true,
 }

@@ -22,6 +22,7 @@ import {
 import { deserializeSpider, serializeSpider } from '../engine/spider-serialize.js'
 import { cardOffsets, columnProfile, computeLayout } from '../ui/layout.js'
 import { field, fieldset } from '../ui/dialogs.js'
+import { spiderHelp } from '../help/spider.js'
 
 /** @typedef {import('./variant.js').Variant} Variant */
 /** @typedef {import('../engine/spider.js').SpiderState} SpiderState */
@@ -66,6 +67,7 @@ export const spider = {
   name: 'Spider',
   title: 'Spider Solitaire',
   blurb: 'Spider solitaire: build each suit from King to Ace across two packs.',
+  help: spiderHelp,
 
   deal: (settings, gameNumber) =>
     createSpider({ gameNumber, suits: suitCount(settings.spiderSuits), timed: settings.timed }),

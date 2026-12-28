@@ -412,8 +412,10 @@ body {
 /* --- Buttons and dialogs --------------------------------------------------------------- */
 
 .button {
+  --pad-y: 0.36em;
+  --pad-x: 1.1em;
   min-width: 6.8em;
-  padding: 0.36em 1.1em;
+  padding: var(--pad-y) var(--pad-x);
   background: var(--face);
   color: inherit;
   font: inherit;
@@ -423,10 +425,12 @@ body {
   cursor: default;
 }
 
-.button:active:not(:disabled) {
+.button:active:not(:disabled, [aria-disabled="true"]) {
   border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
   box-shadow: inset 1px 1px 0 var(--dark), inset -1px -1px 0 var(--face-light);
-  padding: 0.45em 1em 0.27em 1.2em;
+  /* Shifts the label down and right by what it takes off the other sides, so the size holds. */
+  padding: calc(var(--pad-y) + 0.09em) calc(var(--pad-x) - 0.1em) calc(var(--pad-y) - 0.09em)
+    calc(var(--pad-x) + 0.1em);
 }
 
 .button:focus-visible {

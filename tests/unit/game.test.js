@@ -396,3 +396,19 @@ describe('forceWin', () => {
     expect(undo(state)).toBe(false)
   })
 })
+
+it('charges for the fourth pass in draw-three, and undo gives it back', () => {
+  const state = createGame({ gameNumber: 1, drawCount: 3 })
+  state.score = 100
+  const throughStock = () => {
+    while (state.stock.length > 0) draw(state)
+  }
+  for (const after of [100, 100, 80, 60]) {
+    throughStock()
+    draw(state)
+    expect(state.score).toBe(after)
+  }
+  undo(state)
+  expect(state.score).toBe(80)
+  expect(state.passes).toBe(3)
+})

@@ -19,11 +19,19 @@ describe('standard scoring', () => {
     expect(flipScore('standard')).toBe(5)
   })
 
-  it('charges 100 for a redeal in draw-one only, never below zero', () => {
-    expect(recycleScore('standard', 1, 500)).toBe(-100)
-    expect(recycleScore('standard', 1, 60)).toBe(-60)
-    expect(recycleScore('standard', 1, 0)).toBe(0)
-    expect(recycleScore('standard', 3, 500)).toBe(0)
+  it('charges 100 for every redeal in draw-one, never below zero', () => {
+    expect(recycleScore('standard', 1, 500, 0)).toBe(-100)
+    expect(recycleScore('standard', 1, 500, 5)).toBe(-100)
+    expect(recycleScore('standard', 1, 60, 0)).toBe(-60)
+    expect(recycleScore('standard', 1, 0, 0)).toBe(0)
+  })
+
+  it('charges 20 for a redeal in draw-three once three passes are used', () => {
+    expect(recycleScore('standard', 3, 500, 0)).toBe(0)
+    expect(recycleScore('standard', 3, 500, 1)).toBe(0)
+    expect(recycleScore('standard', 3, 500, 2)).toBe(-20)
+    expect(recycleScore('standard', 3, 500, 3)).toBe(-20)
+    expect(recycleScore('standard', 3, 15, 2)).toBe(-15)
   })
 
   it('deducts two points per ten seconds and pays a bonus past thirty', () => {
@@ -70,6 +78,6 @@ describe('scoring turned off', () => {
     expect(moveScore('none', 'waste', 'foundation')).toBe(0)
     expect(moveScore('none', 'foundation', 'tableau')).toBe(0)
     expect(flipScore('none')).toBe(0)
-    expect(recycleScore('none', 1, 500)).toBe(0)
+    expect(recycleScore('none', 1, 500, 0)).toBe(0)
   })
 })

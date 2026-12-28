@@ -11,8 +11,11 @@
 export const VEGAS_STAKE = -52
 export const VEGAS_PER_CARD = 5
 
-/** Standard scoring's penalty for taking another pass through the stock in draw-one. */
-export const RECYCLE_PENALTY = -100
+/** Standard scoring's penalty for each pass through the stock beyond the free ones, by draw count. */
+export const RECYCLE_PENALTY = { 1: -100, 3: -20 }
+
+/** How many passes Standard scoring gives away first: one in draw-one, three in draw-three. */
+export const FREE_PASSES = { 1: 1, 3: 3 }
 
 /** Timed games lose two points for every ten seconds played. */
 export const TIME_PENALTY_INTERVAL = 10
@@ -65,15 +68,18 @@ export function flipScore(mode) {
 }
 
 /**
- * Points for turning the waste back into stock. Standard scoring only penalises draw-one, and
- * never pushes the score below zero.
+ * Points for turning the waste back into stock. Standard scoring charges for it once the free
+ * passes are used up, and never pushes the score below zero.
  * @param {ScoringMode} mode
  * @param {1|3} drawCount
  * @param {number} score the score before the recycle
+ * @param {number} recycles how many times the waste has been turned back already
  */
-export function recycleScore(mode, drawCount, score) {
-  if (mode !== 'standard' || drawCount !== 1 || score <= 0) return 0
-  return Math.max(RECYCLE_PENALTY, -score)
+export function recycleScore(mode, drawCount, score, recycles) {
+  if (mode !== 'standard' || score <= 0) return 0
+  // The opening deal is the first pass, so this one finishes pass number `recycles + 1`.
+  if (recycles + 1 < FREE_PASSES[drawCount]) return 0
+  return Math.max(RECYCLE_PENALTY[drawCount], -score)
 }
 
 /**

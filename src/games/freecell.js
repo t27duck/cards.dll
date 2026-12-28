@@ -25,6 +25,7 @@ import {
 import { deserializeFreeCell, serializeFreeCell } from '../engine/freecell-serialize.js'
 import { cardOffsets, columnProfile, computeLayout } from '../ui/layout.js'
 import { field, fieldset } from '../ui/dialogs.js'
+import { freecellHelp } from '../help/freecell.js'
 
 /** @typedef {import('./variant.js').Variant} Variant */
 /** @typedef {import('../engine/freecell.js').FreeCellState} FreeCellState */
@@ -60,6 +61,7 @@ export const freecell = {
   name: 'FreeCell',
   title: 'FreeCell',
   blurb: 'FreeCell solitaire: every card in sight, and four cells to juggle them through.',
+  help: freecellHelp,
 
   deal: (settings, gameNumber) => createFreeCell({ gameNumber, timed: settings.timed }),
   dealSettings: ['timed'],

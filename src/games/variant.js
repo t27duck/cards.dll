@@ -44,7 +44,8 @@
  * @property {string} id stable, and used in storage keys
  * @property {string} name what the game menu calls it
  * @property {string} title the window title while it is being played
- * @property {string} blurb one line for the About box
+ * @property {string} blurb one line for the About box and the front of Help
+ * @property {import('../help/book.js').GameHelp} help the game's own Help topics, one of them `playing`
  *
  * @property {(settings: Settings, gameNumber: number) => any} deal
  * @property {(keyof Settings)[]} dealSettings settings baked into a deal; changing one needs a new game

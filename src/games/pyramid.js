@@ -27,6 +27,7 @@ import { KING } from '../engine/deck.js'
 import { deserializePyramid, serializePyramid } from '../engine/pyramid-serialize.js'
 import { CARD_RATIO, cardOffsets } from '../ui/layout.js'
 import { field, fieldset } from '../ui/dialogs.js'
+import { pyramidHelp } from '../help/pyramid.js'
 import { gatheredCascade, gatheredOffsets, gatheredOrder, withGatherPiles } from './gather.js'
 
 /** @typedef {import('./variant.js').Variant} Variant */
@@ -117,6 +118,7 @@ export const pyramid = {
   name: 'Pyramid',
   title: 'Pyramid',
   blurb: 'Pyramid solitaire: clear the pyramid by pairing cards that add up to 13.',
+  help: pyramidHelp,
 
   deal: (settings, gameNumber) =>
     createPyramid({

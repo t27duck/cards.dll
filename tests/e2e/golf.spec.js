@@ -80,6 +80,7 @@ test('turning the stock counts down and undo counts back up', async ({ page }) =
 test('the wrap option lets an Ace go on a King', async ({ page }) => {
   await openMenuItem(page, 'Game', 'Options…')
   await page.getByLabel('Wrap King and Ace').check()
+  await page.getByLabel('Nothing plays on a King').uncheck()
   await page.getByRole('button', { name: 'OK' }).click()
   await page.waitForTimeout(200)
   expect(await page.evaluate(() => globalThis.solitaire.state.wrap)).toBe(true)
@@ -90,18 +91,21 @@ test('the wrap option lets an Ace go on a King', async ({ page }) => {
   await expect.poll(() => wasteTop(page)).toBe('AH')
 })
 
-test('with Kings blocking, a Queen will not go on a King', async ({ page }) => {
-  await openMenuItem(page, 'Game', 'Options…')
-  await page.getByLabel('Nothing plays on a King').check()
-  await page.getByRole('button', { name: 'OK' }).click()
-  await page.waitForTimeout(200)
-  expect(await page.evaluate(() => globalThis.solitaire.state.kingsBlock)).toBe(true)
-
+test('a Queen goes on a King only with the option turned off', async ({ page }) => {
   await arrange(page, 'KS', ['QH'])
-  const at = await cardPoint(page, 'QH')
+  let at = await cardPoint(page, 'QH')
   await page.mouse.click(at.x, at.y)
   await page.waitForTimeout(250)
   expect(await wasteTop(page)).toBe('KS')
+
+  await openMenuItem(page, 'Game', 'Options…')
+  await page.getByLabel('Nothing plays on a King').uncheck()
+  await page.getByRole('button', { name: 'OK' }).click()
+  await page.waitForTimeout(200)
+  await arrange(page, 'KS', ['QH'])
+  at = await cardPoint(page, 'QH')
+  await page.mouse.click(at.x, at.y)
+  await expect.poll(() => wasteTop(page)).toBe('QH')
 })
 
 test('a win sweeps every card away and offers another deal', async ({ page }) => {

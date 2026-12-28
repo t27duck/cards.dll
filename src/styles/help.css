@@ -1,0 +1,218 @@
+/*
+ * The Help window. The shell around it comes from win98.css; this is the page inside.
+ */
+
+.help {
+  --help-full: 0;
+  position: fixed;
+  /* Over the board, but under the drop-down menus. */
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  width: min(34em, 92vw);
+  height: min(38em, 78vh);
+  min-width: 20em;
+  min-height: 14em;
+  padding: 2px;
+  background: var(--face);
+  border: 1px solid;
+  border-color: var(--highlight) var(--dark) var(--dark) var(--highlight);
+  box-shadow: inset 1px 1px 0 var(--face-light), inset -1px -1px 0 var(--shadow), 2px 2px 0 rgb(0 0 0 / 0.35);
+  /* `resize` does nothing without it. */
+  overflow: hidden;
+  resize: both;
+}
+
+.help[hidden] {
+  display: none;
+}
+
+.help:focus,
+.help__content:focus,
+.help__popup:focus {
+  outline: none;
+}
+
+.help__titlebar {
+  touch-action: none;
+}
+
+.help button.titlebar__button {
+  padding: 0;
+}
+
+.help__toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.2em;
+  padding: 0.36em 0.2em;
+}
+
+.help__toolbar .button {
+  min-width: 0;
+  --pad-x: 0.9em;
+}
+
+.help__toolbar .button[aria-disabled="true"] {
+  color: var(--shadow);
+  text-shadow: 1px 1px 0 var(--highlight);
+}
+
+.help__pane {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  /* Leaves the corner clear for the resize grip. */
+  margin-bottom: 14px;
+  border: 1px solid;
+  border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
+}
+
+.help__content {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.9em 1.1em 1.5em;
+  background: var(--highlight);
+  line-height: 1.5;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.help__content h2 {
+  margin: 0 0 0.6em;
+  font-size: 1.35em;
+  line-height: 1.2;
+}
+
+.help__content h3 {
+  margin: 1.2em 0 0.3em;
+  font-size: 1em;
+}
+
+.help__content p,
+.help__content ul,
+.help__content dl {
+  margin: 0 0 0.75em;
+}
+
+.help__content ul {
+  padding-left: 1.6em;
+}
+
+.help__content li {
+  margin-bottom: 0.35em;
+}
+
+.help__content .help__topics {
+  padding-left: 1.1em;
+  list-style: none;
+}
+
+.help__content dt {
+  font-weight: bold;
+}
+
+.help__content dd {
+  margin: 0 0 0.6em 1.4em;
+}
+
+.help__content table {
+  margin-bottom: 0.9em;
+  border-collapse: collapse;
+}
+
+.help__content th,
+.help__content td {
+  padding: 0.25em 1.2em 0.25em 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.help__content th {
+  border-bottom: 1px solid var(--shadow);
+}
+
+.help__content kbd {
+  font: inherit;
+  font-weight: bold;
+}
+
+.help__link,
+.help__term {
+  color: var(--felt);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.help__term {
+  text-decoration-style: dotted;
+}
+
+.help__link:focus-visible,
+.help__term:focus-visible {
+  outline: 1px dotted var(--dark);
+  outline-offset: 1px;
+}
+
+.help__popup {
+  position: absolute;
+  max-width: min(22em, calc(100% - 8px));
+  padding: 0.55em 0.75em;
+  background: #ffffe1;
+  border: 1px solid var(--dark);
+  box-shadow: 2px 2px 0 rgb(0 0 0 / 0.35);
+}
+
+/* A phone, either way up, has no room for two windows. */
+@media (max-width: 640px), (max-height: 520px) {
+  .help {
+    --help-full: 1;
+    /* The window's own position and size are inline, from being dragged and resized. */
+    inset: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0;
+    min-height: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+    border: 0;
+    box-shadow: none;
+    resize: none;
+  }
+
+  .help__toolbar .button {
+    flex: 1 1 auto;
+    --pad-x: 0.3em;
+  }
+
+  .help__pane {
+    margin-bottom: 0;
+  }
+}
+
+/* Finger-sized targets, where there is a finger. */
+@media (any-pointer: coarse) {
+  .help .titlebar__button {
+    width: 2.2em;
+    height: 1.9em;
+  }
+
+  .help .titlebar__button--close::before,
+  .help .titlebar__button--close::after {
+    left: calc(50% - 0.37em);
+  }
+
+  .help__toolbar .button {
+    --pad-y: 0.6em;
+  }
+
+  .help__content .help__topics li {
+    margin-bottom: 0;
+  }
+
+  .help__topics .help__link {
+    display: inline-block;
+    padding: 0.5em 0;
+  }
+}
