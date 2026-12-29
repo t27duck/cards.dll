@@ -39,6 +39,7 @@ const keyFor = (base, gameId) => (gameId === 'klondike' ? base : `${base}.${game
  * @property {boolean} golfKingsBlock whether nothing may be played on a King in Golf
  * @property {number} golfPasses times through the deck Golf allows: 1, 3, or 0 for no limit
  * @property {boolean} freecellAutoPlay send cards home in FreeCell once nothing can need them
+ * @property {string} heartsSpeed how fast the others play in Hearts: `slow`, `normal` or `fast`
  */
 
 /** @type {Settings} */
@@ -59,6 +60,7 @@ export const DEFAULT_SETTINGS = {
   golfKingsBlock: true,
   golfPasses: 1,
   freecellAutoPlay: true,
+  heartsSpeed: 'normal',
 }
 
 /**

@@ -111,11 +111,13 @@ export function createDragController(options) {
     if (!geometry) return false
     const origin = geometry.piles.stock
     if (!origin) return false // FreeCell has none
+    const { stockButton } = getVariant()
+    if (stockButton && !stockButton(getState())) return false
     return (
       at.x >= origin.x &&
-      at.x <= origin.x + geometry.cardW &&
+      at.x <= origin.x + (geometry.stockSize?.width ?? geometry.cardW) &&
       at.y >= origin.y &&
-      at.y <= origin.y + (geometry.stockHeight ?? geometry.cardH)
+      at.y <= origin.y + (geometry.stockSize?.height ?? geometry.cardH)
     )
   }
 

@@ -7,7 +7,8 @@
  *
  * Pile ids follow one convention across every game, because the board, the drag code and the
  * layout read meaning from them: `stock`, `waste`, `c<n>` for free cells, `f<n>` for foundations
- * and `t<n>` for tableau columns.
+ * and `t<n>` for tableau columns. Hearts, which is not a solitaire, has more of its own; they are
+ * described where it is.
  */
 
 /** @typedef {import('../engine/deck.js').Card} Card */
@@ -16,7 +17,7 @@
 /** @typedef {import('../ui/layout.js').Layout} Layout */
 /** @typedef {import('../ui/layout.js').LayoutSpec} LayoutSpec */
 /** @typedef {import('../ui/cursor.js').Navigation} Navigation */
-/** @typedef {'stock'|'waste'|'cell'|'foundation'|'tableau'} PileKind */
+/** @typedef {'stock'|'waste'|'cell'|'foundation'|'tableau'|'hand'|'trick'|'taken'} PileKind */
 
 /**
  * The fields every game's state carries, whatever else it holds. The app reads these directly.
@@ -27,7 +28,7 @@
  * @property {number} elapsed seconds of play
  * @property {number} moves
  * @property {unknown[]} history
- * @property {'playing'|'won'} status
+ * @property {'playing'|'won'|'lost'} status only a game with other players can be `lost`
  * @property {boolean} started whether the player has made their first move
  */
 
@@ -37,6 +38,27 @@
  * @property {(settings: Settings, common: HTMLElement[]) => HTMLElement[]} build the fieldsets,
  *   given the controls every game shares so the game can decide where they go
  * @property {(read: { radio: (name: string) => string|undefined, checkbox: (name: string) => boolean }, settings: Settings) => Partial<Settings>} read
+ */
+
+/**
+ * How a game with other players goes on without the player. After every change the app asks how
+ * long to wait, takes the next step, and asks again, until it is the player's move.
+ * @typedef {object} Turns
+ * @property {(state: any, settings: Settings) => number|null} wait milliseconds until the next
+ *   step, or `null` when the player is to move
+ * @property {(state: any) => string|null} step takes it, and says what happened for a screen reader
+ * @property {(state: any) => string} prompt what the status bar asks of the player
+ * @property {(state: any) => ScoreSheet} sheet
+ * @property {(state: any) => boolean} sheetDue whether the score sheet should be shown now
+ * @property {(state: any) => boolean} closeSheet carries on once the player has seen it
+ */
+
+/**
+ * @typedef {object} ScoreSheet
+ * @property {string[]} players
+ * @property {number[][]} rounds the points of each, by player
+ * @property {number[]} totals
+ * @property {string|null} note something remarkable about the last round
  */
 
 /**
@@ -58,7 +80,7 @@
  * @property {string[]} dropTargetIds piles a dragged card may land on
  * @property {(state: any, pileId: string) => Card[]} getPile
  * @property {(pileId: string) => PileKind} pileKind
- * @property {(pileId: string) => string} pileLabel what a pile is called out loud
+ * @property {(pileId: string, state?: any) => string} pileLabel what a pile is called out loud
  *
  * @property {(state: any, fromId: string, count: number) => boolean} canTake
  * @property {(state: any, fromId: string, toId: string, count: number) => boolean} canMove
@@ -69,8 +91,10 @@
  * @property {(state: any) => boolean} draw what clicking the stock does
  * @property {(state: any) => string|null} [drawRefusal] why the stock cannot be used right now,
  *   for the status bar when a click on it does nothing
- * @property {string} [stockButton] the words on the stock, for a game where it is a button on the
- *   board rather than a pile of cards
+ * @property {(state: any) => { label: string, disabled?: boolean }|null} [stockButton] for a game
+ *   where the stock is a button on the board rather than a pile of cards: what it says, or `null`
+ *   while there is no button
+ * @property {Turns} [turns] for a game with other players
  * @property {(state: any, fromId: string) => boolean} sendToFoundation the double-click shortcut
  * @property {(state: any, pileId: string) => boolean} [tapPlay] plays a card the moment it is
  *   tapped, clicked or chosen from the keyboard, for cards with only one place to go; returns
@@ -91,6 +115,8 @@
  * @property {(state: any) => [string, string][]} [panel] label/value rows for a panel drawn on
  *   the board, where the layout puts one
  * @property {Navigation} navigation
+ * @property {(state: any) => Navigation} [navigationFor] the navigation just now, for a game whose
+ *   piles come and go
  * @property {(layout: Layout, pileId: string, pile: Card[], state: any) => { x: number, y: number }[]} cardOffsets
  * @property {(state: any) => Card[]} cascadeCards the win cascade's cards, in launch order
  * @property {(state: any) => string[]|null} [stackOrder] card ids from the bottom of the
@@ -100,6 +126,7 @@
  *
  * @property {(state: any, settings: Settings, stats: Stats) => string|null} scoreText `null` hides the score
  * @property {(state: any) => string} winMessage
+ * @property {(state: any) => string} [lossMessage] for a game that can end `lost`
  * @property {(state: any) => number|null} [bestScore] the score a win puts up for "best", if any;
  *   left out by a game that is never scored
  * @property {boolean} [lowScoreWins] the lower score is the better, as in Golf, so the statistics

@@ -84,9 +84,9 @@ export function createApp() {
   /** @type {GameState} */
   let state = restoreOrDeal()
   /** Whether this game has already been counted in the statistics. */
-  let recorded = state.status === 'won'
-  /** Whether the win has already been celebrated, so a later tap does not replay the cascade. */
-  let celebrated = state.status === 'won'
+  let recorded = state.status !== 'playing'
+  /** Whether the end of the game has already been marked, so a later tap does not replay the cascade. */
+  let celebrated = state.status !== 'playing'
   /** @type {number|null} */
   let clock = null
   /** @type {number|null} */
@@ -99,6 +99,8 @@ export function createApp() {
    * @type {string|null}
    */
   let autoFinishHeld = null
+  /** The other players' next move, in a game that has any. @type {number|null} */
+  let turnTimer = null
   /** A one-off word for the status bar, such as why the stock would not deal. */
   let notice = ''
 
@@ -186,11 +188,12 @@ export function createApp() {
 
   /** The single funnel every game change passes through. */
   function apply() {
+    stopTurn()
     save()
     render()
     updateClock()
 
-    if (state.status === 'won') {
+    if (state.status !== 'playing') {
       if (!celebrated) {
         celebrated = true
         finishGame()
@@ -206,8 +209,106 @@ export function createApp() {
       startAutoFinish()
     }
     else if (variant.isStuck(state)) status.setMessage('No more moves — press F2 to deal again.')
-    else status.setMessage(notice)
+    else status.setMessage(notice || (variant.turns?.prompt(state) ?? ''))
     notice = ''
+    scheduleTurn()
+  }
+
+  // --- other players ---------------------------------------------------------------------
+
+  /** Sets the table going again, in a game with other players, if it is not the player's move. */
+  function scheduleTurn() {
+    const { turns } = variant
+    if (!turns) return
+    if (turns.sheetDue(state)) {
+      finishRound()
+      return
+    }
+    const wait = turns.wait(state, settings)
+    if (wait === null) return
+    turnTimer = window.setTimeout(() => {
+      turnTimer = null
+      const news = turns.step(state)
+      if (news) announce(news)
+      apply()
+    }, wait)
+  }
+
+  function stopTurn() {
+    if (turnTimer !== null) window.clearTimeout(turnTimer)
+    turnTimer = null
+  }
+
+  /** Whether the score sheet is up, so nothing puts up a second one behind it. */
+  let sheetOpen = false
+
+  async function openScoreSheet() {
+    const sheet = variant.turns?.sheet(state)
+    if (!sheet || sheetOpen) return
+    sheetOpen = true
+
+    const body = document.createElement('div')
+    if (sheet.note) {
+      const note = document.createElement('p')
+      note.className = 'sheet__note'
+      note.textContent = sheet.note
+      body.append(note)
+    }
+    const table = document.createElement('table')
+    table.className = 'sheet'
+    /** @param {string} title @param {(string|number)[]} cells @param {'td'|'th'} [tag] */
+    const addRow = (title, cells, tag = 'td') => {
+      const row = table.insertRow()
+      const head = document.createElement('th')
+      head.scope = 'row'
+      head.textContent = title
+      row.append(head)
+      for (const text of cells) {
+        const cell = document.createElement(tag)
+        if (tag === 'th') /** @type {HTMLTableCellElement} */ (cell).scope = 'col'
+        cell.textContent = String(text)
+        row.append(cell)
+      }
+      return row
+    }
+    addRow('Hand', sheet.players, 'th')
+    sheet.rounds.forEach((points, index) => addRow(String(index + 1), points))
+    const total = addRow('Total', sheet.totals)
+    total.className = 'sheet__total'
+    const lowest = Math.min(...sheet.totals)
+    sheet.totals.forEach((score, index) => {
+      total.cells[index + 1].classList.toggle('sheet__leader', score === lowest)
+    })
+    const scroller = document.createElement('div')
+    scroller.className = 'sheet__scroller'
+    scroller.append(table)
+    body.append(scroller)
+
+    const shown = showDialog({ title: 'Score Sheet', body })
+    // A long game's latest hands are the ones worth seeing.
+    scroller.scrollTop = scroller.scrollHeight
+    await shown
+    sheetOpen = false
+  }
+
+  /** Shows the scores at the end of a round, then carries on with the game. */
+  async function finishRound() {
+    // Already being looked at: whoever opened it will come back here.
+    if (sheetOpen) return
+    const played = state
+    await openScoreSheet()
+    // The player may have dealt again or changed games from behind the dialog.
+    if (state !== played || !variant.turns?.sheetDue(state)) return
+    variant.turns.closeSheet(state)
+    apply()
+  }
+
+  /** The player asking for the scores. The table waits while they look. */
+  async function showScores() {
+    if (!variant.turns || sheetOpen) return
+    stopTurn()
+    await openScoreSheet()
+    apply()
   }
 
   // --- the clock -------------------------------------------------------------------------
@@ -262,17 +363,19 @@ export function createApp() {
   }
 
   async function finishGame() {
-    recordResult(true)
+    const didWin = state.status === 'won'
+    recordResult(didWin)
     stopAutoFinish()
     updateClock()
-    status.setMessage('You win!')
+    status.setMessage(didWin ? 'You win!' : 'Game over — press F2 to deal again.')
 
-    const won = state
-    await playCascade()
+    const finished = state
+    if (didWin) await playCascade()
     // The game may have moved on while the cards settled: undone, redealt, or switched away from.
-    if (state !== won || state.status !== 'won') return
+    if (state !== finished || state.status === 'playing') return
 
-    const again = await confirmDialog(variant.title, variant.winMessage(state), 'Deal')
+    const message = didWin ? variant.winMessage(state) : (variant.lossMessage?.(state) ?? 'Deal again?')
+    const again = await confirmDialog(variant.title, message, 'Deal')
     if (again) newGame()
   }
 
@@ -368,6 +471,7 @@ export function createApp() {
    * progress, and it must not be scored as though it had been played under the new ones.
    */
   function endGame() {
+    stopTurn()
     stopAutoFinish()
     cascade.stop()
 
@@ -400,6 +504,7 @@ export function createApp() {
    */
   function switchGame(id) {
     if (id === variant.id) return
+    stopTurn()
     stopAutoFinish()
     cascade.stop()
     // Put down anything held while the cards still belong to the game they came from.
@@ -411,8 +516,8 @@ export function createApp() {
     stats = loadStats(variant.id)
     state = restoreOrDeal()
     saveSettings(settings)
-    recorded = state.status === 'won'
-    celebrated = state.status === 'won'
+    recorded = state.status !== 'playing'
+    celebrated = state.status !== 'playing'
     autoFinishHeld = null
     applyTitle()
     help.refresh()
@@ -460,6 +565,7 @@ export function createApp() {
 
   /** The Konami code's payoff: skip straight to the win, scored as a fresh, uncounted game. */
   function cheatWin() {
+    stopTurn()
     stopAutoFinish()
     cascade.stop()
     drag.clearSelection()
@@ -697,6 +803,7 @@ export function createApp() {
         { label: 'Deck…', action: openDeck },
         { label: 'Options…', action: openOptions },
         { separator: true },
+        ...(variant.turns ? [{ label: 'Score Sheet…', shortcut: 'F9', action: showScores }] : []),
         { label: 'Statistics…', action: openStatistics },
       ],
     },
@@ -753,6 +860,9 @@ export function createApp() {
       menus.close()
       // A dialog makes everything behind it unusable, and Help would be behind it.
       if (!document.querySelector('dialog[open]')) help.open()
+    } else if (event.key === 'F9' && variant.turns) {
+      event.preventDefault()
+      if (!document.querySelector('dialog[open]')) showScores()
     } else if (event.key === 'F2') {
       event.preventDefault()
       newGame()

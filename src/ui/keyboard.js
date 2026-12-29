@@ -30,7 +30,7 @@ const ARROWS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDow
  */
 export function createKeyboardController(options) {
   const { boardElement, board, drag, getState, getVariant, isBlocked } = options
-  const nav = () => getVariant().navigation
+  const nav = () => getVariant().navigationFor?.(getState()) ?? getVariant().navigation
   /** @param {GameState} state @param {string} pileId */
   const getPile = (state, pileId) => getVariant().getPile(state, pileId)
 
@@ -49,10 +49,11 @@ export function createKeyboardController(options) {
   /** What the cursor is on, and what is being held, in words. */
   function describe() {
     const pile = getPile(getState(), cursor.pile)
-    const label = getVariant().pileLabel(cursor.pile)
+    const label = getVariant().pileLabel(cursor.pile, getState())
 
     let where
-    if (cursor.pile === 'stock' && getVariant().stockButton) where = label
+    const button = cursor.pile === 'stock' ? getVariant().stockButton?.(getState()) : null
+    if (button) where = `${button.label} button${button.disabled ? ', not available yet' : ''}`
     else if (cursor.pile === 'stock') where = pile.length ? `${label}, ${pile.length} cards` : `${label}, empty`
     else if (cursor.index < 0) where = `${label}, empty`
     else {

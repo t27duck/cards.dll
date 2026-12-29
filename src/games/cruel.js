@@ -78,10 +78,10 @@ export function cruelLayout(width, height) {
   })
 
   // The button is shorter than a card, and centred on the foundations beside it.
-  const stockHeight = cardH * BUTTON_H
-  piles.stock.y += (cardH - stockHeight) / 2
+  const stockSize = { width: cardW, height: cardH * BUTTON_H }
+  piles.stock.y += (cardH - stockSize.height) / 2
 
-  return { cardW, cardH, gapX, fanUp: 0, fanDown: 0, wasteFan: 0, piles, stockHeight }
+  return { cardW, cardH, gapX, fanUp: 0, fanDown: 0, wasteFan: 0, piles, stockSize }
 }
 
 /** @param {string} pileId */
@@ -117,7 +117,7 @@ export const cruel = {
   moveRefusal,
   draw: redeal,
   drawRefusal: redealRefusal,
-  stockButton: 'Deal',
+  stockButton: () => ({ label: 'Deal' }),
   stockMarker: () => null,
   sendToFoundation: sendHome,
   undo,

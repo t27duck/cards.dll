@@ -513,3 +513,47 @@ body {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* The Hearts score sheet: a sunken white page of points, hand by hand. */
+.sheet__scroller {
+  max-height: 50dvh;
+  overflow-y: auto;
+  border: 1px solid;
+  border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
+  background: var(--highlight);
+}
+
+.sheet {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.sheet th,
+.sheet td {
+  padding: 0.2em 0.6em;
+  text-align: right;
+  font-weight: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet th:first-child {
+  text-align: left;
+}
+
+.sheet__total > * {
+  border-top: 1px solid var(--dark);
+}
+
+.sheet .sheet__total > * {
+  font-weight: bold;
+}
+
+/* Windows wrote the leader's score in blue. */
+.sheet .sheet__leader {
+  color: #0000ff;
+}
+
+.sheet__note {
+  margin-top: 0;
+  font-weight: bold;
+}
