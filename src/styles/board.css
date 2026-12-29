@@ -131,6 +131,7 @@
   background: var(--face);
   color: var(--dark);
   font-size: max(12px, calc(var(--card-w) * 0.24));
+  white-space: nowrap;
   user-select: none;
 }
 

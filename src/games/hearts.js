@@ -168,8 +168,8 @@ export function heartsLayout(width, height, state) {
   piles.w2 = { x: middle - cardW / 2, y: -cardH * 1.5 }
   piles.w3 = { x: width + cardW / 2, y: centre }
 
-  // The Pass and OK button, directly above the player's cards.
-  const stockSize = { width: Math.max(110, cardW * 1.2), height: Math.max(32, cardH * 0.3) }
+  // The Pass and OK button, directly above the player's cards, with room for "Pass Across".
+  const stockSize = { width: Math.max(110, cardW * 1.75), height: Math.max(32, cardH * 0.3) }
   piles.stock = { x: middle - stockSize.width / 2, y: bottom - stockSize.height - pad }
 
   const nameW = cardW * 2

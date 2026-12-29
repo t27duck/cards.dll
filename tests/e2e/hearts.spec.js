@@ -98,6 +98,25 @@ test('passes three cards, takes three, and plays', async ({ page }) => {
   await expect.poll(async () => (await table(page)).turn).toBe(0)
 })
 
+test('every word the button can say fits on it', async ({ page }) => {
+  for (const [round, label] of [[0, 'Pass Left'], [1, 'Pass Right'], [2, 'Pass Across']]) {
+    await page.evaluate((round) => {
+      globalThis.solitaire.state.round = round
+      globalThis.solitaire.refresh()
+    }, round)
+    const button = page.locator('.pile--button')
+    await expect(button).toHaveText(String(label))
+    const room = await button.evaluate((element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      const words = range.getBoundingClientRect()
+      return { across: element.clientWidth - words.width, lines: range.getClientRects().length }
+    })
+    expect(room.lines).toBe(1)
+    expect(room.across, String(label)).toBeGreaterThan(8)
+  }
+})
+
 test('a hand in progress survives a reload', async ({ page }) => {
   const hand = (await table(page)).hands[0]
   for (const id of hand.slice(0, 3)) await clickCard(page, id)
