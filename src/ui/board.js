@@ -53,6 +53,11 @@ export function createBoard(elements) {
     pile.className = `pile pile--${game.pileKind(id)}`
     pile.dataset.pile = id
     pile.setAttribute('aria-label', game.pileLabel(id))
+    if (id === 'stock' && game.stockButton) {
+      pile.classList.add('pile--button')
+      pile.setAttribute('role', 'button')
+      pile.textContent = game.stockButton
+    }
     pileElements.set(id, pile)
     elements.piles.append(pile)
   }
@@ -178,6 +183,7 @@ export function createBoard(elements) {
         const marker = game.stockMarker(state)
         stock.classList.toggle('pile--recyclable', marker === 'recyclable')
         stock.classList.toggle('pile--dead', marker === 'dead')
+        stock.style.height = next.stockHeight === undefined ? '' : `${next.stockHeight}px`
       }
 
       if (panel) {
@@ -335,7 +341,8 @@ export function createBoard(elements) {
       const x = Math.min(...corners.map((corner) => corner.x))
       const y = Math.min(...corners.map((corner) => corner.y))
       const right = Math.max(...corners.map((corner) => corner.x)) + layout.cardW
-      const bottom = Math.max(...corners.map((corner) => corner.y)) + layout.cardH
+      const height = (target.pile === 'stock' && layout.stockHeight) || layout.cardH
+      const bottom = Math.max(...corners.map((corner) => corner.y)) + height
 
       place(ring, x, y)
       ring.style.width = `${right - x}px`

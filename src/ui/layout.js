@@ -94,6 +94,7 @@ export const KLONDIKE_LAYOUT = {
  *   {@link fanUp}, by pile id; its face-down step shrinks in proportion
  * @property {number} wasteFan horizontal step between fanned waste cards
  * @property {Record<string, { x: number, y: number }>} piles top-left of every pile
+ * @property {number} [stockHeight] the stock's height, where it is a button and not a card's size
  * @property {{ x: number, y: number, width: number, height: number }} [panel]
  */
 

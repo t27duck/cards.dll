@@ -69,6 +69,8 @@
  * @property {(state: any) => boolean} draw what clicking the stock does
  * @property {(state: any) => string|null} [drawRefusal] why the stock cannot be used right now,
  *   for the status bar when a click on it does nothing
+ * @property {string} [stockButton] the words on the stock, for a game where it is a button on the
+ *   board rather than a pile of cards
  * @property {(state: any, fromId: string) => boolean} sendToFoundation the double-click shortcut
  * @property {(state: any, pileId: string) => boolean} [tapPlay] plays a card the moment it is
  *   tapped, clicked or chosen from the keyboard, for cards with only one place to go; returns

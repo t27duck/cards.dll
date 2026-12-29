@@ -121,6 +121,24 @@
   box-shadow: 0 0 0 2px rgb(255 255 255 / 0.35);
 }
 
+/* A stock that is a button to press, as Cruel's Deal is, wears the same bevel as the dialogs'. */
+.pile--button {
+  display: grid;
+  place-items: center;
+  border-color: var(--highlight) var(--dark) var(--dark) var(--highlight);
+  border-radius: 0;
+  box-shadow: inset -1px -1px 0 var(--shadow), inset 1px 1px 0 var(--face-light);
+  background: var(--face);
+  color: var(--dark);
+  font-size: calc(var(--card-w) * 0.24);
+  user-select: none;
+}
+
+.pile--button:active {
+  border-color: var(--dark) var(--highlight) var(--highlight) var(--dark);
+  box-shadow: inset 1px 1px 0 var(--shadow);
+}
+
 /* --- Cards ----------------------------------------------------------------------------- */
 
 .card {
@@ -325,4 +343,11 @@
 
 .board[data-game="golf"] .board__panel-row {
   display: block;
+}
+
+/* --- Cruel ----------------------------------------------------------------------------- */
+
+/* An emptied stack is gone for good: nothing can be put there. */
+.board[data-game="cruel"] .pile--tableau {
+  border-color: transparent;
 }

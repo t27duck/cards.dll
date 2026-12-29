@@ -1,6 +1,6 @@
 # SOL.EXE
 
-Solitaire for the web, built to play the way the Windows versions did. Six games share the
+Solitaire for the web, built to play the way the Windows versions did. Seven games share the
 same cards, the eight original card backs, and the bouncing-card cascade when you win:
 
 - **Klondike**: draw one or three, Standard and Vegas scoring, and a timed game with the
@@ -12,6 +12,8 @@ same cards, the eight original card backs, and the bouncing-card cascade when yo
   Entertainment Pack's.
 - **FreeCell**: every card dealt face up, with four free cells to work through. Game numbers
   deal the same games Windows FreeCell did.
+- **Cruel**: build twelve stacks up onto the Aces, dealing them again without a shuffle when
+  stuck, laid out like the Windows Entertainment Pack's.
 
 It installs to a device as a web app and, once loaded, works with no network at all. The same
 board plays on a desktop, and on a phone held either way up.
@@ -92,6 +94,9 @@ menu never loses a hand.
 - **FreeCell** — `src/engine/freecell.js`, `src/games/freecell.js`: dealt with Microsoft's own
   shuffle, so the numbered games match Windows'; sends spare cards home by itself unless
   turned off in Options
+- **Cruel** — `src/engine/cruel.js`, `src/games/cruel.js`: build down in suit, one card at a
+  time, and deal the stacks again as often as you like. Its score is the cards left, so the
+  statistics keep the lowest
 
 ### Card art
 

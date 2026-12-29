@@ -14,8 +14,8 @@ export const SHARED_TOPICS = [
         <li>Drag a card to where you want it. To move a [[?run|run]], drag its uppermost card and
           the rest come along.</li>
         <li>Or click a card to select it, then click where it should go.</li>
-        <li>Double-click or right-click a card for the game's shortcut, if it has one. In Klondike
-          and FreeCell that sends the card to a [[?foundation|foundation]].</li>
+        <li>Double-click or right-click a card for the game's shortcut, if it has one. In Klondike,
+          FreeCell and Cruel that sends the card to a [[?foundation|foundation]].</li>
       </ul>
       <h3>On a touch screen</h3>
       <p>Tap a card, then tap where it should go. Dragging works as well.</p>

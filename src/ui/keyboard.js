@@ -52,7 +52,8 @@ export function createKeyboardController(options) {
     const label = getVariant().pileLabel(cursor.pile)
 
     let where
-    if (cursor.pile === 'stock') where = pile.length ? `${label}, ${pile.length} cards` : `${label}, empty`
+    if (cursor.pile === 'stock' && getVariant().stockButton) where = label
+    else if (cursor.pile === 'stock') where = pile.length ? `${label}, ${pile.length} cards` : `${label}, empty`
     else if (cursor.index < 0) where = `${label}, empty`
     else {
       const more = pile.length - 1 - cursor.index

@@ -115,7 +115,7 @@ export function createDragController(options) {
       at.x >= origin.x &&
       at.x <= origin.x + geometry.cardW &&
       at.y >= origin.y &&
-      at.y <= origin.y + geometry.cardH
+      at.y <= origin.y + (geometry.stockHeight ?? geometry.cardH)
     )
   }
 
