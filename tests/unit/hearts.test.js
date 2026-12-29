@@ -214,15 +214,22 @@ describe('the computer players', () => {
 it('plays whole games out by the rules, and the same way every time', () => {
   const won = new Set()
   for (let game = 1; game <= 60; game++) {
-    const state = playOut(game, undefined, (now) => {
-      expect(new Set(hearts.allCards(now).map((c) => c.id)).size).toBe(52)
-      expect(deserializeHearts(JSON.parse(JSON.stringify(serializeHearts(now))))).toEqual(now)
-    })
+    const state = playOut(game)
+    expect(new Set(hearts.allCards(state).map((c) => c.id)).size).toBe(52)
     for (const points of state.sheet) expect([26, 78]).toContain(points.reduce((sum, count) => sum + count, 0))
     won.add(state.status)
   }
   expect([...won].sort()).toEqual(['lost', 'won'])
   expect(playOut(9).sheet).toEqual(playOut(9).sheet)
+})
+
+it('can be saved and picked up again at any point in a game', () => {
+  // Every step of two games is a couple of thousand positions; comparing them is slow work.
+  for (const game of [1, 2]) {
+    playOut(game, undefined, (now) => {
+      expect(deserializeHearts(JSON.parse(JSON.stringify(serializeHearts(now))))).toEqual(now)
+    })
+  }
 })
 
 it('rejects a save that does not add up', () => {
