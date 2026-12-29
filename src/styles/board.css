@@ -130,11 +130,23 @@
   box-shadow: inset -1px -1px 0 var(--shadow), inset 1px 1px 0 var(--face-light);
   background: var(--face);
   color: var(--dark);
-  font-size: calc(var(--card-w) * 0.24);
+  font-size: max(12px, calc(var(--card-w) * 0.24));
+  white-space: nowrap;
   user-select: none;
 }
 
-.pile--button:active {
+.pile--button[hidden] {
+  display: none;
+}
+
+/* Greyed until it can be used. */
+.pile--button[aria-disabled="true"] {
+  color: var(--shadow);
+  text-shadow: 1px 1px 0 var(--highlight);
+  cursor: default;
+}
+
+.pile--button:active:not([aria-disabled="true"]) {
   border-color: var(--dark) var(--highlight) var(--highlight) var(--dark);
   box-shadow: inset 1px 1px 0 var(--shadow);
 }
@@ -350,4 +362,31 @@
 /* An emptied stack is gone for good: nothing can be put there. */
 .board[data-game="cruel"] .pile--tableau {
   border-color: transparent;
+}
+
+/* --- Hearts ---------------------------------------------------------------------------- */
+
+/* Hands and tricks are only there while there are cards in them. */
+.board[data-game="hearts"] .pile:not(.pile--button) {
+  border-color: transparent;
+}
+
+/* Where the player's card lands still lights up under a drag. */
+.board[data-game="hearts"] .pile--trick.pile--drop {
+  border-color: rgb(255 255 255 / 0.95);
+}
+
+/* A player's name, by their cards. */
+.board__label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  overflow: hidden;
+  color: #ffffff;
+  font-size: clamp(11px, calc(var(--card-w) * 0.16), 20px);
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transform: translate3d(var(--x), var(--y), 0);
 }

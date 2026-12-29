@@ -20,11 +20,11 @@ export const SHARED_TOPICS = [
       <h3>On a touch screen</h3>
       <p>Tap a card, then tap where it should go. Dragging works as well.</p>
       <h3>In games where a card has one place to go</h3>
-      <p>In TriPeaks and Golf, a single click or tap plays the card. So it does for a King in
+      <p>In TriPeaks, Golf and Hearts, a single click or tap plays the card. So it does for a King in
         Pyramid.</p>
       <h3>Changing your mind</h3>
       <p>Choose <b>Undo</b> from the Game menu, or press <kbd>Ctrl+Z</kbd>. You can keep going, all
-        the way back to the deal.</p>
+        the way back to the deal. Hearts is the one game without it.</p>
       <p>See also: [[keyboard|Using the Keyboard]]</p>`,
   },
   {

@@ -47,6 +47,9 @@ export function createBoard(elements) {
   /** @type {HTMLElement|null} */
   let panel = null
 
+  /** Words written on the felt, as many as the last layout asked for. @type {HTMLElement[]} */
+  let labels = []
+
   /** @param {string} id @param {Variant} game */
   function createPile(id, game) {
     const pile = document.createElement('div')
@@ -56,7 +59,6 @@ export function createBoard(elements) {
     if (id === 'stock' && game.stockButton) {
       pile.classList.add('pile--button')
       pile.setAttribute('role', 'button')
-      pile.textContent = game.stockButton
     }
     pileElements.set(id, pile)
     elements.piles.append(pile)
@@ -138,6 +140,7 @@ export function createBoard(elements) {
       for (const card of cards) createCardElement(card)
       elements.cards.append(ring)
 
+      labels = []
       panel = null
       if (game.panel) {
         panel = document.createElement('div')
@@ -183,8 +186,33 @@ export function createBoard(elements) {
         const marker = game.stockMarker(state)
         stock.classList.toggle('pile--recyclable', marker === 'recyclable')
         stock.classList.toggle('pile--dead', marker === 'dead')
-        stock.style.height = next.stockHeight === undefined ? '' : `${next.stockHeight}px`
+        stock.style.width = next.stockSize ? `${next.stockSize.width}px` : ''
+        stock.style.height = next.stockSize ? `${next.stockSize.height}px` : ''
+        if (game.stockButton) {
+          const button = game.stockButton(state)
+          stock.hidden = !button
+          stock.textContent = button?.label ?? ''
+          stock.setAttribute('aria-label', button ? `${button.label} button` : '')
+          stock.setAttribute('aria-disabled', String(Boolean(button?.disabled)))
+        }
       }
+
+      const words = next.labels ?? []
+      while (labels.length > words.length) labels.pop()?.remove()
+      while (labels.length < words.length) {
+        const label = document.createElement('div')
+        label.className = 'board__label'
+        labels.push(label)
+        elements.piles.append(label)
+      }
+      words.forEach(({ text, x, y, width, height, align }, index) => {
+        const label = labels[index]
+        if (label.textContent !== text) label.textContent = text
+        place(label, x, y)
+        label.style.width = `${width}px`
+        label.style.height = `${height}px`
+        label.style.textAlign = align
+      })
 
       if (panel) {
         const box = next.panel
@@ -249,7 +277,7 @@ export function createBoard(elements) {
           const depth = restack?.get(card.id) ?? z
           z++
           element.dataset.z = String(depth)
-          const lift = element.classList.contains('card--moving') ? IN_FLIGHT_Z : 0
+          const lift = !game.steadyStack && element.classList.contains('card--moving') ? IN_FLIGHT_Z : 0
           element.style.zIndex = String(lift + depth)
           element.classList.toggle('card--down', !card.faceUp)
           element.dataset.pile = pileId
@@ -340,8 +368,8 @@ export function createBoard(elements) {
         : [layout.piles[target.pile]]
       const x = Math.min(...corners.map((corner) => corner.x))
       const y = Math.min(...corners.map((corner) => corner.y))
-      const right = Math.max(...corners.map((corner) => corner.x)) + layout.cardW
-      const height = (target.pile === 'stock' && layout.stockHeight) || layout.cardH
+      const { width, height } = (target.pile === 'stock' && layout.stockSize) || { width: layout.cardW, height: layout.cardH }
+      const right = Math.max(...corners.map((corner) => corner.x)) + width
       const bottom = Math.max(...corners.map((corner) => corner.y)) + height
 
       place(ring, x, y)
