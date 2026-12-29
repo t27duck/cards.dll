@@ -234,7 +234,10 @@ export const hearts = {
   deserialize: deserializeHearts,
 
   allCards: (/** @type {HeartsState} */ state) => [...state.hands, ...state.trick, ...state.taken].flat(),
-  pileIds: ['stock', ...TAKEN_IDS, ...OTHER_IDS, ...TRICK_IDS, ...HAND_IDS],
+  // The order cards are stacked in, moving or not: a card played goes over the hands, and one won
+  // over everything. Lifting each as it moves would show it over the trick, then drop it under.
+  pileIds: ['stock', ...HAND_IDS, ...OTHER_IDS, ...TRICK_IDS, ...TAKEN_IDS],
+  steadyStack: true,
   dropTargetIds: ['p0'],
   getPile,
   pileKind,

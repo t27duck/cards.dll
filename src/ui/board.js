@@ -277,7 +277,7 @@ export function createBoard(elements) {
           const depth = restack?.get(card.id) ?? z
           z++
           element.dataset.z = String(depth)
-          const lift = element.classList.contains('card--moving') ? IN_FLIGHT_Z : 0
+          const lift = !game.steadyStack && element.classList.contains('card--moving') ? IN_FLIGHT_Z : 0
           element.style.zIndex = String(lift + depth)
           element.classList.toggle('card--down', !card.faceUp)
           element.dataset.pile = pileId

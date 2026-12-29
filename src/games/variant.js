@@ -121,6 +121,8 @@
  * @property {(state: any) => Card[]} cascadeCards the win cascade's cards, in launch order
  * @property {(state: any) => string[]|null} [stackOrder] card ids from the bottom of the
  *   stacking order up, when it should not simply follow the piles -- `null` to let it
+ * @property {boolean} [steadyStack] cards keep to their stacking order while they slide, rather
+ *   than being lifted over the rest of the board until they land
  * @property {number} [cascadeRightChance] the odds, 0 to 1, that a cascading card heads right;
  *   most go left unless a game says otherwise
  *

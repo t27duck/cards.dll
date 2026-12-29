@@ -130,6 +130,27 @@ test('says why a card cannot be played, and leaves it', async ({ page }) => {
   expect((await table(page)).hands[0]).toHaveLength(12)
 })
 
+test('a card played slides in at the depth it comes to rest', async ({ page }) => {
+  await lastTrick(page)
+  // Every order the trick's cards are seen stacked in, from the player's card to the last.
+  const orders = await page.evaluate(async () => {
+    const solitaire = globalThis.solitaire
+    const seen = new Set()
+    solitaire.variant.tapPlay(solitaire.state, 't0')
+    solitaire.refresh()
+    const until = performance.now() + 1100
+    while (performance.now() < until && solitaire.state.phase === 'playing') {
+      const depth = (id) => Number(getComputedStyle(/** @type {Element} */ (document.querySelector(`.card[data-card="${id}"]`))).zIndex)
+      const played = solitaire.state.trick.flat().map((card) => card.id)
+      if (played.length === 4) seen.add(played.sort((a, b) => depth(a) - depth(b)).join(' '))
+      else if (played.includes('5D')) seen.add(depth('5D') < depth('3D') ? 'Michele under' : 'Michele over')
+      await new Promise(requestAnimationFrame)
+    }
+    return [...seen]
+  })
+  expect(orders).toEqual(['Michele under', '4D 5D 3D AD'])
+})
+
 test('the score sheet closes a hand and deals the next', async ({ page }) => {
   await lastTrick(page)
   await clickCard(page, '3D')
