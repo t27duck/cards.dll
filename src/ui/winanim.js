@@ -143,6 +143,8 @@ export function createCascade(canvas, boardElement) {
     }
   }
 
+  let paused = false
+
   function stop() {
     if (frame !== null) cancelAnimationFrame(frame)
     frame = null
@@ -187,6 +189,13 @@ export function createCascade(canvas, boardElement) {
   function step(now) {
     const context = canvas.getContext('2d')
     if (!context) return stop()
+
+    if (paused) {
+      // Time spent paused is not time to catch up on.
+      lastFrame = null
+      frame = requestAnimationFrame(step)
+      return
+    }
 
     const frames =
       lastFrame === null ? 1 : Math.min(MAX_FRAME_STEP, (now - lastFrame) / REFERENCE_FRAME_MS)
@@ -244,6 +253,11 @@ export function createCascade(canvas, boardElement) {
     },
 
     stop,
+
+    /** Holds the cards where they are, or lets them go on. @param {boolean} on */
+    setPaused(on) {
+      paused = on
+    },
 
     /**
      * @param {{ image: HTMLImageElement, x: number, y: number }[]} cards in launch order

@@ -145,6 +145,9 @@ and its own statistics, so switching never loses a game.
 - **Tap** a card and then tap where it should go — the way to play on a touch screen.
 - Click the deck to turn cards; click the empty deck to turn the waste back over.
 - `F1` opens Help, `F2` deals a new game, `Ctrl+Z` takes a move back.
+- `F4` is the boss key: it hides the game behind a spreadsheet and pauses it. `F4` again, or the
+  spreadsheet's close button, brings it back. The minimise button works too. The cells can be
+  edited, and your statistics are in there under other names.
 
 How each game differs:
 
@@ -197,7 +200,7 @@ In Klondike, once no face-down cards remain, the game plays the rest out for you
 ### Menus
 
 **Game** — Deal, Undo, Select Game (deal a specific numbered game again), Deck (choose one of the
-eight card backs), Options, Statistics and, in Hearts and Crazy Eights, Score Sheet.
+eight card backs), Options, Statistics, Boss Key (`F4`) and, in Hearts and Crazy Eights, Score Sheet.
 **Play** — the nine games to switch between.
 **Help** — Contents (`F1`), How to Play, Keyboard and About. The Help window can stay open beside the
 game; on a phone it fills the screen. Each game has topics of its own, beside

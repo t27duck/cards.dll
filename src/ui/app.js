@@ -19,6 +19,7 @@ import {
 } from '../state/storage.js'
 import { CARD_BACKS, DECKS } from './assets.js'
 import { createBoard } from './board.js'
+import { createBossKey } from './boss.js'
 import { createDragController } from './drag.js'
 import { createKeyboardController } from './keyboard.js'
 import { createAnnouncer } from './announce.js'
@@ -62,6 +63,7 @@ export function createApp() {
     message: /** @type {HTMLElement} */ (document.getElementById('status-message')),
     announcer: /** @type {HTMLElement} */ (document.getElementById('announcer')),
     title: /** @type {HTMLElement} */ (document.querySelector('.titlebar__text')),
+    minimise: /** @type {HTMLElement} */ (document.getElementById('minimise')),
   }
 
   let settings = loadSettings()
@@ -192,6 +194,12 @@ export function createApp() {
     save()
     render()
     updateClock()
+
+    // Nothing may move, or put up a dialog, over the boss key's spreadsheet.
+    if (boss.isOpen) {
+      applyWhenBack = true
+      return
+    }
 
     if (state.status !== 'playing') {
       if (!celebrated) {
@@ -365,7 +373,7 @@ export function createApp() {
    * against the player on one and not the other.
    */
   function updateClock() {
-    const shouldRun = state.started && state.status === 'playing' && !document.hidden
+    const shouldRun = state.started && state.status === 'playing' && !document.hidden && !boss.isOpen
     if (shouldRun && clock === null) {
       clock = window.setInterval(() => {
         variant.setElapsed(state, state.elapsed + 1)
@@ -487,7 +495,7 @@ export function createApp() {
     autoFinish = window.setInterval(() => {
       // Wait for a card in the player's hand: playing it, or one near it, would pull the pile
       // out from under them.
-      if (drag.holding) return
+      if (drag.holding || boss.isOpen) return
       if (!variant.autoFinishStep?.(state, context)) {
         stopAutoFinish()
         autoFinishHeld = positionKey(state)
@@ -835,6 +843,50 @@ export function createApp() {
     getVariant: () => variant,
   })
 
+  // --- the boss key ----------------------------------------------------------------------
+
+  /** Whether the game has something to get on with once the boss has gone. */
+  let applyWhenBack = false
+
+  /**
+   * The player's own numbers, as the spreadsheet words them.
+   * @returns {[string, string][]}
+   */
+  function bossFigures() {
+    const percent = stats.played === 0 ? 0 : Math.round((stats.won / stats.played) * 100)
+    const score = variant.scoreText(state, settings, stats)?.replace(/^.*: /, '')
+    return [
+      ['Accounts opened', String(stats.played)],
+      ['Accounts closed', String(stats.won)],
+      ['Close rate', `${percent}%`],
+      ['Consecutive closes', String(stats.streak)],
+      ['Net position', score ?? String(state.score ?? 0)],
+      ['Time on account', formatTime(state.elapsed)],
+      ['Account no.', String(state.gameNumber)],
+    ]
+  }
+
+  const boss = createBossKey({
+    getFigures: bossFigures,
+    onOpen: () => {
+      menus.close()
+      // Only a turn that was under way is owed: one held up by the score sheet still is.
+      applyWhenBack = turnTimer !== null
+      stopTurn()
+      cascade.setPaused(true)
+      updateClock()
+    },
+    onClose: () => {
+      cascade.setPaused(false)
+      updateClock()
+      if (applyWhenBack) apply()
+    },
+  })
+
+  // Left without focus when clicked, so the arrow keys still work the board afterwards.
+  elements.minimise.addEventListener('mousedown', (event) => event.preventDefault())
+  elements.minimise.addEventListener('click', boss.open)
+
   // --- menus and keys --------------------------------------------------------------------
 
   const menus = createMenuBar(elements.menubar, [
@@ -851,6 +903,8 @@ export function createApp() {
         { separator: true },
         ...(variant.turns ? [{ label: 'Score Sheet…', shortcut: 'F9', action: showScores }] : []),
         { label: 'Statistics…', action: openStatistics },
+        { separator: true },
+        { label: 'Boss Key', shortcut: 'F4', action: boss.open },
       ],
     },
     {
