@@ -43,6 +43,7 @@ export const SHARED_TOPICS = [
         <tr><td><kbd>Esc</kbd></td><td>Put back the cards you are holding.</td></tr>
         <tr><td><kbd>F1</kbd></td><td>Open Help.</td></tr>
         <tr><td><kbd>F2</kbd></td><td>Deal a new game.</td></tr>
+        <tr><td><kbd>F4</kbd></td><td>Hide the game behind a spreadsheet, or bring it back.</td></tr>
         <tr><td><kbd>Ctrl+Z</kbd></td><td>Undo.</td></tr>
         <tr><td><kbd>F10</kbd> or <kbd>Alt</kbd></td><td>Open the menus.</td></tr>
       </table>
@@ -62,6 +63,10 @@ export const SHARED_TOPICS = [
       <h3>To play a different game</h3>
       <p>Pick one from the Play menu. The game you leave is kept as it stands, and is waiting when
         you switch back.</p>
+      <h3>To look busy</h3>
+      <p>Choose <b>Boss Key</b> from the Game menu, press <kbd>F4</kbd>, or use the minimise button.
+        A spreadsheet covers the game, which waits. <kbd>F4</kbd> or the spreadsheet's close button
+        brings the game back.</p>
       <h3>To stop for a while</h3>
       <p>Just close the page. Your game is saved after every move.</p>`,
   },

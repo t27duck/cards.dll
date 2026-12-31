@@ -1,0 +1,164 @@
+/*
+ * The boss key's spreadsheet. It covers the whole screen, over everything.
+ */
+
+.boss {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  border: 0;
+  background: var(--face);
+  color: var(--dark);
+}
+
+.boss[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Buttons do not take on the font size by themselves, and these are sized from it. */
+#minimise,
+.boss .titlebar__button {
+  padding: 0;
+  font: inherit;
+}
+
+.boss__menus {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 1.3em;
+  overflow: hidden;
+  padding: 0.35em 0.73em;
+}
+
+.boss__formula {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.36em;
+  padding: 0.2em;
+}
+
+.boss__address,
+.boss__input {
+  padding: 0.2em 0.45em;
+  border: 1px solid;
+  border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
+  border-radius: 0;
+  background: var(--highlight);
+}
+
+.boss__address {
+  flex: 0 0 4.5em;
+  text-align: center;
+}
+
+.boss__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.boss__scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid;
+  border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
+  background: var(--highlight);
+}
+
+/* Separate borders, as collapsed ones scroll away from under a sticky heading. */
+.boss__grid {
+  width: max-content;
+  border-spacing: 0;
+  table-layout: fixed;
+  outline: none;
+  cursor: cell;
+}
+
+.boss__grid th,
+.boss__grid td {
+  width: 7em;
+  min-width: 7em;
+  max-width: 7em;
+  height: 1.7em;
+  padding: 0 0.3em;
+  border: solid var(--face);
+  border-width: 0 1px 1px 0;
+  white-space: nowrap;
+}
+
+/* The first column holds the labels. */
+.boss__grid tr > :nth-child(2) {
+  width: 13em;
+  min-width: 13em;
+  max-width: 13em;
+}
+
+.boss__grid th {
+  position: sticky;
+  z-index: 1;
+  background: var(--face);
+  border-color: var(--shadow);
+  font-weight: normal;
+  text-align: center;
+}
+
+.boss__grid thead th {
+  top: 0;
+}
+
+.boss__grid tr > th:first-child {
+  left: 0;
+  width: 3em;
+  min-width: 3em;
+  max-width: 3em;
+}
+
+.boss__grid thead th:first-child {
+  z-index: 2;
+}
+
+.boss__grid td {
+  overflow: hidden;
+  /* Keeps the cell scrolled to clear of the headings that stay put. */
+  scroll-margin: 1.8em 0 0 3.1em;
+}
+
+.boss__heading td {
+  font-weight: bold;
+}
+
+.boss__number {
+  text-align: right;
+}
+
+.boss__grid td[aria-selected="true"] {
+  outline: 2px solid var(--dark);
+  outline-offset: -2px;
+}
+
+.boss__tabs {
+  display: flex;
+  flex: 0 0 auto;
+  padding: 0 0.7em;
+}
+
+.boss__tabs span {
+  padding: 0.15em 0.9em;
+  border: 1px solid var(--shadow);
+  border-top: 0;
+}
+
+.boss__tabs span:first-child {
+  background: var(--highlight);
+  font-weight: bold;
+}
