@@ -13,7 +13,7 @@ test('installs a manifest and icons', async ({ page }) => {
   expect(manifest.ok()).toBe(true)
 
   const body = await manifest.json()
-  expect(body.name).toBe('SOL.EXE')
+  expect(body.name).toBe('CARDS.DLL')
   expect(body.display).toBe('standalone')
   expect(body.icons.length).toBeGreaterThanOrEqual(2)
 

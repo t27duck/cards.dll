@@ -1,8 +1,8 @@
 {
-  "name": "solexe",
+  "name": "cards-dll",
   "version": "1.0.0",
   "private": true,
-  "description": "SOL.EXE - a faithful web clone of Windows Solitaire. Installable, offline, and playable on desktop and mobile.",
+  "description": "CARDS.DLL - Windows-style solitaire and card games for the web. Installable, offline, and playable on desktop and mobile.",
   "type": "module",
   "engines": {
     "node": "^22.12.0 || ^24.0.0 || >=26.0.0"

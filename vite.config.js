@@ -15,9 +15,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/*.png'],
       manifest: {
-        name: 'SOL.EXE',
-        short_name: 'Solitaire',
-        description: 'Klondike solitaire, the way Windows played it.',
+        name: 'CARDS.DLL',
+        short_name: 'CARDS.DLL',
+        description: 'Solitaire and other card games, the way Windows played them.',
         start_url: './',
         scope: './',
         display: 'standalone',
