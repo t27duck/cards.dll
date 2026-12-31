@@ -14,10 +14,13 @@ concurrency:
 permissions:
   contents: read
 
+# Downloads can stall for good on a bad connection, and a job may otherwise run for six hours. Each
+# limit is several times what its step or job normally takes, so only a stall should reach it.
 jobs:
   check:
     name: Types, unit tests and build (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     strategy:
       fail-fast: false
       matrix:
@@ -33,6 +36,7 @@ jobs:
           cache: npm
 
       - run: npm ci
+        timeout-minutes: 2
 
       - name: Check JSDoc types
         run: npm run typecheck
@@ -46,6 +50,7 @@ jobs:
   e2e:
     name: Browser tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v7
@@ -56,6 +61,7 @@ jobs:
           cache: npm
 
       - run: npm ci
+        timeout-minutes: 2
 
       # Browsers are a ~150MB download, so keep them keyed to the Playwright version that
       # needs them rather than fetching them afresh every run.
@@ -72,10 +78,12 @@ jobs:
       # Every project in playwright.config.js runs on Chromium, so that is all we need.
       - name: Install Chromium
         if: steps.browsers.outputs.cache-hit != 'true'
+        timeout-minutes: 4
         run: npx playwright install --with-deps chromium
 
       - name: Install system dependencies
         if: steps.browsers.outputs.cache-hit == 'true'
+        timeout-minutes: 2
         run: npx playwright install-deps chromium
 
       # This builds the app and serves it itself, so it covers the production output too.
