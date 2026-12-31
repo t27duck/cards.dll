@@ -1,5 +1,5 @@
 /**
- * What a solitaire game has to tell the rest of the app.
+ * What a card game has to tell the rest of the app.
  *
  * The UI never imports a game's rules directly. It holds a `Variant` and asks it everything:
  * which piles there are and where they go, what may be picked up and where it may land, how a

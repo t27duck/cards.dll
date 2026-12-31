@@ -59,7 +59,7 @@ export const SHARED_TOPICS = [
       <h3>To play a particular deal</h3>
       <p>Choose <b>Select Game</b> from the Game menu and enter a [[?game-number|game number]] from
         1 to ${MAX_GAME_NUMBER.toLocaleString('en-US')}.</p>
-      <h3>To play a different solitaire</h3>
+      <h3>To play a different game</h3>
       <p>Pick one from the Play menu. The game you leave is kept as it stands, and is waiting when
         you switch back.</p>
       <h3>To stop for a while</h3>
@@ -88,15 +88,15 @@ export const SHARED_TOPICS = [
     id: 'statistics',
     title: 'Statistics',
     html: `
-      <p>Choose <b>Statistics</b> from the Game menu to see how you are doing. Each solitaire keeps
+      <p>Choose <b>Statistics</b> from the Game menu to see how you are doing. Each game keeps
         its own.</p>
       <ul>
         <li>A game counts once you have made a move. Until then you can deal again freely.</li>
         <li>Winning adds to your streak. Dealing again before you win ends it.</li>
-        <li>Switching to another solitaire counts for nothing, as your game is kept.</li>
+        <li>Switching to another game counts for nothing, as your game is kept.</li>
         <li>Best time is only kept for timed games.</li>
       </ul>
-      <p>The <b>Reset</b> button clears the statistics for the solitaire you are playing.</p>`,
+      <p>The <b>Reset</b> button clears the statistics for the game you are playing.</p>`,
   },
 ]
 

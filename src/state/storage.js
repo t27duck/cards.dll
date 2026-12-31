@@ -2,11 +2,13 @@
  * Everything the game remembers between visits: options, statistics, and the game in progress.
  *
  * Local storage can be unavailable (private browsing, a browser configured to block it) or full.
- * None of that should stop a game of solitaire, so every access is guarded and failures simply
+ * None of that should stop a game, so every access is guarded and failures simply
  * mean the app runs without persistence for that session.
  */
 /** @typedef {import('../engine/scoring.js').ScoringMode} ScoringMode */
 
+// The app was once called SOL.EXE. The keys keep that name, as changing them would lose what
+// players already have saved.
 const KEYS = {
   settings: 'solexe.settings',
   stats: 'solexe.stats',
@@ -31,7 +33,7 @@ const keyFor = (base, gameId) => (gameId === 'klondike' ? base : `${base}.${game
  * @property {boolean} outlineDragging drag an outline instead of the card itself
  * @property {boolean} autoFinish play the rest of the game once no face-down cards remain
  * @property {string} cardBack slug of the chosen back, e.g. `robot`
- * @property {string} game which solitaire is being played, e.g. `klondike`
+ * @property {string} game which game is being played, e.g. `klondike`
  * @property {number} spiderSuits how many suits Spider deals: 1, 2 or 4
  * @property {1|3} pyramidDraw cards Pyramid turns from the stock at a time
  * @property {number} pyramidPasses times through the deck Pyramid allows: 1, 3, or 0 for no limit

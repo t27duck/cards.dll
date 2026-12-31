@@ -1,6 +1,6 @@
-# SOL.EXE
+# CARDS.DLL
 
-Solitaire for the web, built to play the way the Windows versions did. Nine games share the
+Card games for the web, built to play the way the Windows versions did. Nine games share the
 same cards, the eight original card backs, and the bouncing-card cascade when you win:
 
 - **Klondike**: draw one or three, Standard and Vegas scoring, and a timed game with the
@@ -18,6 +18,9 @@ same cards, the eight original card backs, and the bouncing-card cascade when yo
   against Pauline, Michele and Ben. Once anyone reaches 100, the lowest score wins.
 - **Crazy Eights**: match the last card by suit or rank, and call a new suit with an eight. The
   same three opponents, and the first to 200 wins.
+
+The name is the file that held the card faces and backs Windows' own card games shared. This one was
+called SOL.EXE while it was only solitaire.
 
 It installs to a device as a web app and, once loaded, works with no network at all. The same
 board plays on a desktop, and on a phone held either way up.
@@ -77,7 +80,7 @@ that saves, redraws and checks for a win.
 
 ### More than one game
 
-Each solitaire is a *variant* (`src/games/`), described by the interface in
+Each game is a *variant* (`src/games/`), described by the interface in
 `src/games/variant.js`: its piles, rules, board layout, keyboard navigation, save format and
 scoring. The UI only ever talks to the current variant, so adding a game means writing its rules
 in `src/engine/`, its Help in `src/help/` and a variant in `src/games/`, then listing it in

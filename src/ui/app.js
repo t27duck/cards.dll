@@ -817,7 +817,7 @@ export function createApp() {
   function openAbout() {
     const body = document.createElement('div')
     body.innerHTML =
-      '<p style="margin-top:0"><strong>SOL.EXE</strong><br><span data-blurb></span></p>' +
+      '<p style="margin-top:0"><strong>CARDS.DLL</strong><br><span data-blurb></span></p>' +
       '<p>Drag a card, or double-click and right-click to send it home. ' +
       'On a touch screen, tap a card and then tap where it should go.</p>' +
       '<p>Card faces are public-domain artwork. Card backs and the icon are the original ' +
