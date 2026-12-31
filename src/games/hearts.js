@@ -31,17 +31,15 @@ import {
 import { deserializeHearts, serializeHearts } from '../engine/hearts-serialize.js'
 import { CARD_RATIO } from '../ui/layout.js'
 import { cardName } from '../ui/assets.js'
-import { field, fieldset } from '../ui/dialogs.js'
+import { fieldset } from '../ui/dialogs.js'
 import { heartsHelp } from '../help/hearts.js'
 import { gatheredCascade, gatheredOffsets, gatheredOrder, withGatherPiles } from './gather.js'
+import { PLAYERS, does, lossWords, pointsWord, speedFieldset, speedOf } from './players.js'
 
 /** @typedef {import('./variant.js').Variant} Variant */
 /** @typedef {import('./variant.js').PileKind} PileKind */
 /** @typedef {import('../engine/hearts.js').HeartsState} HeartsState */
 /** @typedef {import('../ui/layout.js').Layout} Layout */
-
-/** By seat, clockwise from the player. The names are the ones Windows gave them. */
-export const PLAYERS = ['You', 'Pauline', 'Michele', 'Ben']
 
 const HAND_IDS = Array.from({ length: HAND_SIZE }, (_, index) => `t${index}`)
 const OTHER_IDS = ['o1', 'o2', 'o3']
@@ -55,10 +53,6 @@ const SPEEDS = {
   normal: { play: 550, collect: 1100 },
   fast: { play: 200, collect: 600 },
 }
-/** @typedef {keyof typeof SPEEDS} Speed */
-
-/** @param {string} speed @returns {Speed} */
-const speedOf = (speed) => (speed in SPEEDS ? /** @type {Speed} */ (speed) : 'normal')
 
 /** @param {string} pileId @returns {PileKind} */
 function pileKind(pileId) {
@@ -213,12 +207,6 @@ function prompt(state) {
   return state.trick.flat().length === 0 ? 'You lead.' : 'Your turn.'
 }
 
-/** @param {number} seat @param {string} verb as others do it, such as `plays` @param {string} mine as you do */
-const does = (seat, verb, mine) => `${PLAYERS[seat]} ${seat === 0 ? mine : verb}`
-
-/** @param {number} count */
-const pointsWord = (count) => `${count} ${count === 1 ? 'point' : 'points'}`
-
 /** @type {Variant} */
 export const hearts = {
   id: 'hearts',
@@ -352,19 +340,12 @@ export const hearts = {
   winMessage: (/** @type {HeartsState} */ state) => `You win with ${pointsWord(state.score)}! Deal again?`,
   lossMessage(/** @type {HeartsState} */ state) {
     const scores = totals(state)
-    const low = Math.min(...scores)
-    const winners = PLAYERS.filter((_, seat) => scores[seat] === low)
-    const names = winners.length > 1 ? `${winners.slice(0, -1).join(', ')} and ${winners.at(-1)} win` : `${winners[0]} wins`
-    return `${names} with ${pointsWord(low)}. You have ${state.score}. Deal again?`
+    return lossWords(scores, Math.min(...scores))
   },
 
   options: {
     build: (settings, common) => [
-      fieldset('Speed of play', [
-        field('radio', 'speed', 'Slow', speedOf(settings.heartsSpeed) === 'slow', 'slow'),
-        field('radio', 'speed', 'Normal', speedOf(settings.heartsSpeed) === 'normal', 'normal'),
-        field('radio', 'speed', 'Fast', speedOf(settings.heartsSpeed) === 'fast', 'fast'),
-      ]),
+      speedFieldset(settings.heartsSpeed),
       fieldset('Options', common),
     ],
     read: ({ radio }, settings) => ({ heartsSpeed: speedOf(radio('speed') ?? settings.heartsSpeed) }),

@@ -224,6 +224,10 @@ export function createApp() {
       finishRound()
       return
     }
+    if (turns.choice?.(state)) {
+      askChoice()
+      return
+    }
     const wait = turns.wait(state, settings)
     if (wait === null) return
     turnTimer = window.setTimeout(() => {
@@ -275,9 +279,9 @@ export function createApp() {
     sheet.rounds.forEach((points, index) => addRow(String(index + 1), points))
     const total = addRow('Total', sheet.totals)
     total.className = 'sheet__total'
-    const lowest = Math.min(...sheet.totals)
+    const leading = sheet.highestLeads ? Math.max(...sheet.totals) : Math.min(...sheet.totals)
     sheet.totals.forEach((score, index) => {
-      total.cells[index + 1].classList.toggle('sheet__leader', score === lowest)
+      total.cells[index + 1].classList.toggle('sheet__leader', score === leading)
     })
     const scroller = document.createElement('div')
     scroller.className = 'sheet__scroller'
@@ -300,6 +304,48 @@ export function createApp() {
     // The player may have dealt again or changed games from behind the dialog.
     if (state !== played || !variant.turns?.sheetDue(state)) return
     variant.turns.closeSheet(state)
+    apply()
+  }
+
+  /** Whether the player is being asked something, so nothing asks it again behind the dialog. */
+  let choiceOpen = false
+
+  /** Puts a question the game cannot go on without, then carries on with the answer. */
+  async function askChoice() {
+    const choice = variant.turns?.choice?.(state)
+    if (!choice || choiceOpen) return
+    choiceOpen = true
+    const asked = state
+
+    const body = document.createElement('div')
+    const message = document.createElement('p')
+    message.className = 'choice__message'
+    message.textContent = choice.message
+    const options = document.createElement('div')
+    options.className = 'choice'
+    for (const { value, label, note } of choice.options) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'button choice__option'
+      const name = document.createElement('span')
+      name.textContent = label
+      const detail = document.createElement('small')
+      detail.textContent = note
+      button.append(name, ' ', detail)
+      button.addEventListener('click', () => button.closest('dialog')?.close(value))
+      options.append(button)
+    }
+    body.append(message, options)
+
+    const answer = await showDialog({
+      title: choice.title,
+      body,
+      buttons: [{ value: 'cancel', label: choice.cancel }],
+    })
+    choiceOpen = false
+    // The player may have dealt again from behind the dialog.
+    if (state !== asked || !variant.turns?.choice?.(state)) return
+    variant.turns.choose?.(state, answer === 'cancel' ? null : answer)
     apply()
   }
 

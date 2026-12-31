@@ -205,13 +205,15 @@ export function createBoard(elements) {
         labels.push(label)
         elements.piles.append(label)
       }
-      words.forEach(({ text, x, y, width, height, align }, index) => {
+      words.forEach(({ text, x, y, width, height, align, plaque }, index) => {
         const label = labels[index]
         if (label.textContent !== text) label.textContent = text
         place(label, x, y)
         label.style.width = `${width}px`
         label.style.height = `${height}px`
         label.style.textAlign = align
+        label.classList.toggle('board__label--plaque', plaque !== undefined)
+        label.classList.toggle('board__label--red', plaque === 'red')
       })
 
       if (panel) {
