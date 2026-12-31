@@ -40,6 +40,7 @@ const keyFor = (base, gameId) => (gameId === 'klondike' ? base : `${base}.${game
  * @property {number} golfPasses times through the deck Golf allows: 1, 3, or 0 for no limit
  * @property {boolean} freecellAutoPlay send cards home in FreeCell once nothing can need them
  * @property {string} heartsSpeed how fast the others play in Hearts: `slow`, `normal` or `fast`
+ * @property {string} eightsSpeed the same in Crazy Eights
  */
 
 /** @type {Settings} */
@@ -61,6 +62,7 @@ export const DEFAULT_SETTINGS = {
   golfPasses: 1,
   freecellAutoPlay: true,
   heartsSpeed: 'normal',
+  eightsSpeed: 'normal',
 }
 
 /**

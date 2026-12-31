@@ -1,6 +1,6 @@
 # SOL.EXE
 
-Solitaire for the web, built to play the way the Windows versions did. Eight games share the
+Solitaire for the web, built to play the way the Windows versions did. Nine games share the
 same cards, the eight original card backs, and the bouncing-card cascade when you win:
 
 - **Klondike**: draw one or three, Standard and Vegas scoring, and a timed game with the
@@ -14,8 +14,10 @@ same cards, the eight original card backs, and the bouncing-card cascade when yo
   deal the same games Windows FreeCell did.
 - **Cruel**: build twelve stacks up onto the Aces, dealing them again without a shuffle when
   stuck, laid out like the Windows Entertainment Pack's.
-- **Hearts**: the one that is not a solitaire. Pass, play tricks and dodge the Queen of Spades
+- **Hearts**: not a solitaire. Pass, play tricks and dodge the Queen of Spades
   against Pauline, Michele and Ben. Once anyone reaches 100, the lowest score wins.
+- **Crazy Eights**: match the last card by suit or rank, and call a new suit with an eight. The
+  same three opponents, and the first to 200 wins.
 
 It installs to a device as a web app and, once loaded, works with no network at all. The same
 board plays on a desktop, and on a phone held either way up.
@@ -103,6 +105,10 @@ menu never loses a hand.
   three computer players choose only from what they could see at a real table, and the same game
   number always plays out the same way. A variant with `turns` is one where the app keeps stepping
   the game until it is the player's move; such a game can also be `lost`, and shows a score sheet
+- **Crazy Eights** — `src/engine/eights.js`, `src/engine/eights-players.js`,
+  `src/games/eights.js`: `turns` again, with a `choice` the app puts to the player in a dialog when
+  an eight needs a suit. Reshuffles are seeded as deals are, so the same play always meets the same
+  cards. What it shares with Hearts at the table is in `src/games/players.js`
 
 ### Card art
 
@@ -154,6 +160,17 @@ How each game differs:
   at a time. Double-click or right-click a card to send it home or, if it cannot go yet, to a
   free cell. Cards nothing else can need go home by themselves, and one undo takes them back
   along with the move before them. Cards that are home stay there.
+- **Cruel**: only the top card of each stack moves, onto the next card up in its own suit or home
+  to its foundation. The Deal button on the board gathers the stacks in order and lays them out
+  again in fours, unshuffled, as often as you like. The score is the cards left, so lower is
+  better.
+- **Hearts**: click three cards and then the Pass button; after that, one click plays a card.
+  Follow suit if you can. Each Heart taken costs a point and the Queen of Spades 13, unless you
+  take them all, which costs everybody else 26. `F9` shows the score sheet. There is no undo.
+- **Crazy Eights**: click a card that matches the last one by suit or rank, or an eight, which goes
+  on anything and lets you call the suit. With nothing to play, click the stock, up to three times;
+  if that does not help you pass. Going out scores what the others still hold, 50 for each eight.
+  `F9` shows the score sheet. There is no undo.
 
 ### Keyboard
 
@@ -177,8 +194,8 @@ In Klondike, once no face-down cards remain, the game plays the rest out for you
 ### Menus
 
 **Game** — Deal, Undo, Select Game (deal a specific numbered game again), Deck (choose one of the
-eight card backs), Options and Statistics.
-**Play** — the six games to switch between.
+eight card backs), Options, Statistics and, in Hearts and Crazy Eights, Score Sheet.
+**Play** — the nine games to switch between.
 **Help** — Contents (`F1`), How to Play, Keyboard and About. The Help window can stay open beside the
 game; on a phone it fills the screen. Each game has topics of its own, beside
 the ones they share.
@@ -192,6 +209,7 @@ Options covers the current game's settings and a few shared ones:
 - **Golf**: once, three times or unlimited through the deck, whether King and Ace wrap, and
   whether nothing may be played on a King.
 - **FreeCell**: whether spare cards go home by themselves.
+- **Hearts** and **Crazy Eights**: how fast the others play.
 - **Every game**: the timed game, the status bar, and dragging an outline instead of the cards.
 
 Everything is remembered in local storage, along with your statistics and the game you are in

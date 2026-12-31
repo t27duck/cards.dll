@@ -7,8 +7,8 @@
  *
  * Pile ids follow one convention across every game, because the board, the drag code and the
  * layout read meaning from them: `stock`, `waste`, `c<n>` for free cells, `f<n>` for foundations
- * and `t<n>` for tableau columns. Hearts, which is not a solitaire, has more of its own; they are
- * described where it is.
+ * and `t<n>` for tableau columns. Hearts and Crazy Eights, which are not solitaires, have more of
+ * their own; they are described where those are.
  */
 
 /** @typedef {import('../engine/deck.js').Card} Card */
@@ -51,6 +51,18 @@
  * @property {(state: any) => ScoreSheet} sheet
  * @property {(state: any) => boolean} sheetDue whether the score sheet should be shown now
  * @property {(state: any) => boolean} closeSheet carries on once the player has seen it
+ * @property {(state: any) => Choice|null} [choice] something the player has to settle before the
+ *   game goes on, such as the suit an eight calls for; asked in a dialog
+ * @property {(state: any, value: string|null) => void} [choose] their answer, or `null` if they
+ *   thought better of it
+ */
+
+/**
+ * @typedef {object} Choice
+ * @property {string} title
+ * @property {string} message
+ * @property {{ value: string, label: string, note: string }[]} options
+ * @property {string} cancel what the button that gives none of them says
  */
 
 /**
@@ -59,6 +71,7 @@
  * @property {number[][]} rounds the points of each, by player
  * @property {number[]} totals
  * @property {string|null} note something remarkable about the last round
+ * @property {boolean} [highestLeads] the leader is whoever has most points, not fewest
  */
 
 /**

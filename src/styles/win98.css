@@ -514,7 +514,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* The Hearts score sheet: a sunken white page of points, hand by hand. */
+/* The score sheet: a sunken white page of points, hand by hand. */
 .sheet__scroller {
   max-height: 50dvh;
   overflow-y: auto;
@@ -556,4 +556,22 @@ body {
 .sheet__note {
   margin-top: 0;
   font-weight: bold;
+}
+
+/* A question put in the middle of a game, such as which suit an eight calls for. */
+.choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55em;
+}
+
+.choice__message {
+  margin-top: 0;
+}
+
+.choice__option {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5em;
 }

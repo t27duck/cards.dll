@@ -96,8 +96,9 @@ export const KLONDIKE_LAYOUT = {
  * @property {Record<string, { x: number, y: number }>} piles top-left of every pile
  * @property {{ width: number, height: number }} [stockSize] the stock's size, where it is a button
  *   and not a card's size
- * @property {{ text: string, x: number, y: number, width: number, height: number, align: 'left'|'center'|'right' }[]} [labels]
- *   words written on the felt, such as the players' names in Hearts
+ * @property {{ text: string, x: number, y: number, width: number, height: number, align: 'left'|'center'|'right', plaque?: 'red'|'black' }[]} [labels]
+ *   words written on the felt, such as the players' names in Hearts; a `plaque` puts them on a
+ *   white card in that colour, to stand out
  * @property {{ x: number, y: number, width: number, height: number }} [panel]
  */
 
