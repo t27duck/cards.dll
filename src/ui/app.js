@@ -130,6 +130,7 @@ export function createApp() {
       score: variant.scoreText(state, settings, stats),
       elapsed: state.timed ? state.elapsed : null,
       gameNumber: state.gameNumber,
+      prompts: Boolean(variant.turns),
     })
   }
 
@@ -642,6 +643,7 @@ export function createApp() {
       field('checkbox', 'timed', 'Timed game', settings.timed),
       field('checkbox', 'statusBar', 'Status bar', settings.statusBar),
       field('checkbox', 'outlineDragging', 'Outline dragging', settings.outlineDragging),
+      field('checkbox', 'largePrint', 'Large print on small cards', settings.largePrint),
     ]
     body.append(...variant.options.build(settings, common))
 
@@ -668,6 +670,7 @@ export function createApp() {
       timed: checkbox('timed'),
       statusBar: checkbox('statusBar'),
       outlineDragging: checkbox('outlineDragging'),
+      largePrint: checkbox('largePrint'),
       ...variant.options.read({ radio, checkbox }, settings),
     }
 
@@ -691,6 +694,7 @@ export function createApp() {
     // apply() only ever starts an auto-finish, so one already playing has to be stopped here.
     if (!autoFinishOn()) stopAutoFinish()
     status.setVisible(settings.statusBar)
+    board.applySettings(settings)
 
     if (needsDeal) deal()
     else apply()

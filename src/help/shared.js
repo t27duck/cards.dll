@@ -87,6 +87,9 @@ export const SHARED_TOPICS = [
         <dd>Shows the score, the time and messages along the bottom of the window.</dd>
         <dt>Outline dragging</dt>
         <dd>Drags an outline in place of the cards themselves.</dd>
+        <dt>Large print on small cards</dt>
+        <dd>Draws the cards with bigger numbers and suits when they are small, as on a phone. Hearts
+          and Crazy Eights always use the ordinary cards.</dd>
       </dl>`,
   },
   {

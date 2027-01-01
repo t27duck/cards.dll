@@ -2,6 +2,8 @@ import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
 
 const FELT_GREEN = '#008000'
+/** The left end of the title bar, which a phone's own status bar sits directly above. */
+const TITLE_NAVY = '#000080'
 
 export default defineConfig({
   // Relative asset URLs let a build be served from a subdirectory as happily as from a root.
@@ -23,7 +25,7 @@ export default defineConfig({
         display: 'standalone',
         orientation: 'any',
         background_color: FELT_GREEN,
-        theme_color: FELT_GREEN,
+        theme_color: TITLE_NAVY,
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

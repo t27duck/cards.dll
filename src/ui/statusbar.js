@@ -42,8 +42,9 @@ export function createStatusBar(elements) {
      * @param {string|null} shown.score the score as the game words it, or `null` for none
      * @param {number|null} shown.elapsed seconds on the clock, or `null` for an untimed game
      * @param {number} shown.gameNumber
+     * @param {boolean} shown.prompts whether the game talks the player through their turns
      */
-    update({ score, elapsed, gameNumber }) {
+    update({ score, elapsed, gameNumber, prompts }) {
       elements.score.hidden = score === null
       elements.score.textContent = score ?? ''
 
@@ -52,8 +53,8 @@ export function createStatusBar(elements) {
 
       elements.game.textContent = `Game #${gameNumber}`
 
-      // Lets a narrow screen drop the game number when the score or clock already needs the room.
-      elements.root.toggleAttribute('data-crowded', score !== null || elapsed !== null)
+      // Lets a narrow screen keep room for longer messages.
+      elements.root.toggleAttribute('data-prompts', prompts)
     },
   }
 }

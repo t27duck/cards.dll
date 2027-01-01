@@ -7,7 +7,7 @@
  * switching to a game with different piles or a different pack rebuilds it.
  */
 import { faceOf } from '../engine/deck.js'
-import { CARD_FACES, backUrl, cardName } from './assets.js'
+import { CARD_FACES, LARGE_CARD_FACES, backUrl, cardName } from './assets.js'
 
 /** @typedef {import('./layout.js').Layout} Layout */
 /** @typedef {import('../state/storage.js').Settings} Settings */
@@ -21,6 +21,11 @@ import { CARD_FACES, backUrl, cardName } from './assets.js'
  */
 const IN_FLIGHT_Z = 200
 
+/** Cards narrower than this, in CSS pixels, are drawn in large print: a phone's, mostly. */
+const LARGE_PRINT_BELOW = 64
+/** Its numbers are taller, so a fan has to show this much of a covered card, of its height. */
+const LARGE_PRINT_FAN = 0.185
+
 /**
  * @param {{ board: HTMLElement, piles: HTMLElement, cards: HTMLElement }} elements
  */
@@ -29,6 +34,13 @@ export function createBoard(elements) {
   const pileElements = new Map()
   /** @type {Map<string, HTMLElement>} */
   const cardElements = new Map()
+
+  /** Every card's face image, and which face it shows. @type {{ image: HTMLImageElement, face: string }[]} */
+  let faces = []
+  /** Which art the faces are showing, `null` until they have been given any. @type {boolean|null} */
+  let largeShown = null
+  /** Whether the player wants large print on small cards. */
+  let largePrint = true
 
   /** @type {Variant|null} */
   let variant = null
@@ -74,10 +86,10 @@ export function createBoard(elements) {
 
     const face = document.createElement('img')
     face.className = 'card__face'
-    face.src = CARD_FACES[faceOf(card)]
     face.alt = ''
     face.draggable = false
     element.append(face)
+    faces.push({ image: face, face: faceOf(card) })
 
     // Landing: drop back to the stacking order the last render gave the card's pile.
     /** @param {TransitionEvent} event */
@@ -100,6 +112,14 @@ export function createBoard(elements) {
 
     cardElements.set(card.id, element)
     elements.cards.append(element)
+  }
+
+  /** @param {boolean} large */
+  function showFaces(large) {
+    if (large === largeShown) return
+    largeShown = large
+    const art = large ? LARGE_CARD_FACES : CARD_FACES
+    for (const { image, face } of faces) image.src = art[face]
   }
 
   /** @type {Layout|null} */
@@ -134,6 +154,8 @@ export function createBoard(elements) {
 
       pileElements.clear()
       cardElements.clear()
+      faces = []
+      largeShown = null
       elements.piles.replaceChildren()
       elements.cards.replaceChildren()
       for (const id of game.pileIds) createPile(id, game)
@@ -169,6 +191,7 @@ export function createBoard(elements) {
     /** @param {Settings} settings */
     applySettings(settings) {
       elements.board.style.setProperty('--card-back', `url("${backUrl(settings.cardBack)}")`)
+      largePrint = settings.largePrint
     },
 
     /**
@@ -180,6 +203,11 @@ export function createBoard(elements) {
       layout = next
       elements.board.style.setProperty('--card-w', `${next.cardW}px`)
       elements.board.style.setProperty('--card-h', `${next.cardH}px`)
+
+      // Not in a game with a hand of cards: a hand fans sideways, which would hide the suit that
+      // large print puts in the right-hand corner.
+      const room = next.fanUp === 0 || next.fanUp >= next.cardH * LARGE_PRINT_FAN
+      showFaces(largePrint && !game.turns && room && next.cardW < LARGE_PRINT_BELOW)
 
       const stock = pileElements.get('stock')
       if (stock) {

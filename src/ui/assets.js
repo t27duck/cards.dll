@@ -16,6 +16,13 @@ const cardModules = import.meta.glob('../assets/cards/*.svg', {
 })
 
 /** @type {Record<string, string>} */
+const largeModules = import.meta.glob('../assets/cards-large/*.svg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+
+/** @type {Record<string, string>} */
 const backModules = import.meta.glob('../assets/backs/*.svg', {
   eager: true,
   query: '?url',
@@ -28,6 +35,11 @@ const slugOf = (path) => /** @type {string} */ (path.split('/').pop()).replace('
 /** Card id (`AS`, `10H`) to face URL. */
 export const CARD_FACES = Object.fromEntries(
   Object.entries(cardModules).map(([path, url]) => [slugOf(path), url]),
+)
+
+/** Card id to the URL of its large-print face, for cards too small to read the ordinary one. */
+export const LARGE_CARD_FACES = Object.fromEntries(
+  Object.entries(largeModules).map(([path, url]) => [slugOf(path), url]),
 )
 
 /** Card back slug to URL. */

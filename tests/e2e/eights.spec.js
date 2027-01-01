@@ -184,3 +184,15 @@ test('a long hand can still be played from', async ({ page }) => {
   }
   expect((await table(page)).waste.slice(0, 2)).toEqual(['KC', 'AC'])
 })
+
+test('the longest message fits the status bar of a phone held upright', async ({ page }) => {
+  await page.setViewportSize({ width: 411, height: 870 })
+  const message = page.locator('#status-message')
+  const before = await page.locator('#board').boundingBox()
+  const fits = await message.evaluate((node) => {
+    node.textContent = 'You can only draw when you have nothing to play. Play a Diamond, a Queen or an 8.'
+    return node.scrollHeight <= node.clientHeight && node.scrollWidth <= node.clientWidth
+  })
+  expect(fits).toBe(true)
+  expect(await page.locator('#board').boundingBox()).toEqual(before)
+})
