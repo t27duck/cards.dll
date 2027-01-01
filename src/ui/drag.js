@@ -30,6 +30,7 @@ const DOUBLE_TAP_MS = 320
  * @param {() => void} [options.onSelect] called when cards are picked up or put back
  * @param {(reason: string) => void} [options.onRefuse] called with why a move was turned down,
  *   when the game has something to say about it
+ * @param {() => void} [options.onReject] called when cards are put somewhere they cannot go
  * @param {() => boolean} options.isBlocked true while something else owns the board, such as
  *   the win cascade
  */
@@ -98,6 +99,8 @@ export function createDragController(options) {
   function explain(from, count, to) {
     const reason = getVariant().moveRefusal?.(getState(), from, count, to)
     if (reason) options.onRefuse?.(reason)
+    // Dropping cards back where they came from is changing your mind, not a mistake.
+    if (reason || (to !== undefined && to !== from)) options.onReject?.()
   }
 
   /**

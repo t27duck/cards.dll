@@ -27,6 +27,7 @@ import { confirmDialog, field, showDialog, showMessage } from './dialogs.js'
 import { createHelpWindow } from './help.js'
 import { createMenuBar } from './menu.js'
 import { createStatusBar, formatTime } from './statusbar.js'
+import { canVibrate, createWakeLock, touch, vibrate } from './touch.js'
 import { createCascade } from './winanim.js'
 
 /** @typedef {import('../games/variant.js').BaseState & Record<string, any>} GameState */
@@ -63,6 +64,8 @@ export function createApp() {
     message: /** @type {HTMLElement} */ (document.getElementById('status-message')),
     announcer: /** @type {HTMLElement} */ (document.getElementById('announcer')),
     title: /** @type {HTMLElement} */ (document.querySelector('.titlebar__text')),
+    undo: /** @type {HTMLButtonElement} */ (document.getElementById('tool-undo')),
+    deal: /** @type {HTMLButtonElement} */ (document.getElementById('tool-deal')),
     minimise: /** @type {HTMLElement} */ (document.getElementById('minimise')),
   }
 
@@ -81,6 +84,7 @@ export function createApp() {
   })
   const cascade = createCascade(elements.cascade, elements.board)
   const announce = createAnnouncer(elements.announcer)
+  const wakeLock = createWakeLock()
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
   /** @type {GameState} */
@@ -105,6 +109,8 @@ export function createApp() {
   let turnTimer = null
   /** A one-off word for the status bar, such as why the stock would not deal. */
   let notice = ''
+  /** The move count at the last `apply()`, to tell whether the player has made one since. */
+  let movesSeen = 0
 
   /**
    * Picks up where the player left off in the current game, or deals a fresh one with the
@@ -130,7 +136,11 @@ export function createApp() {
       score: variant.scoreText(state, settings, stats),
       elapsed: state.timed ? state.elapsed : null,
       gameNumber: state.gameNumber,
+      prompts: Boolean(variant.turns),
     })
+    elements.undo.disabled = state.history.length === 0
+    // Never any use against other players, as it would show the player their cards.
+    elements.undo.hidden = Boolean(variant.turns)
   }
 
   /** Dresses the window for the game being played. */
@@ -188,9 +198,13 @@ export function createApp() {
     })
   }
 
+  /** How the status bar says to deal again: by the key, or by the button a touch screen has. */
+  const dealHint = () => (touch.matches ? 'tap New Game to deal again' : 'press F2 to deal again')
+
   /** The single funnel every game change passes through. */
   function apply() {
     stopTurn()
+    movesSeen = state.moves
     save()
     render()
     updateClock()
@@ -216,7 +230,7 @@ export function createApp() {
     ) {
       startAutoFinish()
     }
-    else if (variant.isStuck(state)) status.setMessage('No more moves — press F2 to deal again.')
+    else if (variant.isStuck(state)) status.setMessage(`No more moves — ${dealHint()}.`)
     else status.setMessage(notice || (variant.turns?.prompt(state) ?? ''))
     notice = ''
     scheduleTurn()
@@ -373,6 +387,7 @@ export function createApp() {
    * against the player on one and not the other.
    */
   function updateClock() {
+    keepAwake()
     const shouldRun = state.started && state.status === 'playing' && !document.hidden && !boss.isOpen
     if (shouldRun && clock === null) {
       clock = window.setInterval(() => {
@@ -384,6 +399,11 @@ export function createApp() {
       window.clearInterval(clock)
       clock = null
     }
+  }
+
+  /** Every move comes through here, and so does every touch of the board. */
+  function keepAwake() {
+    wakeLock.update(state.started && state.status === 'playing' && !document.hidden && !boss.isOpen)
   }
 
   // --- game lifecycle --------------------------------------------------------------------
@@ -421,7 +441,7 @@ export function createApp() {
     recordResult(didWin)
     stopAutoFinish()
     updateClock()
-    status.setMessage(didWin ? 'You win!' : 'Game over — press F2 to deal again.')
+    status.setMessage(didWin ? 'You win!' : `Game over — ${dealHint()}.`)
 
     const finished = state
     if (didWin) await playCascade()
@@ -520,6 +540,23 @@ export function createApp() {
   }
 
   /**
+   * The New Game button. It sits under the player's thumb, where the menu's Deal and F2 take some
+   * finding, so it asks before throwing away a game that is still going.
+   */
+  async function askNewGame() {
+    const leaving = state
+    if (state.started && state.status === 'playing' && !variant.isStuck(state)) {
+      const confirmed = await confirmDialog(
+        'New Game',
+        'Deal a new game? The game in progress will count as a loss.',
+        'Deal',
+      )
+      if (!confirmed || state !== leaving) return
+    }
+    newGame()
+  }
+
+  /**
    * Settles the game being left: counts it in the statistics and banks a Vegas score. Judged by
    * the game's own rules, not the current settings -- changing the options ends the game in
    * progress, and it must not be scored as though it had been played under the new ones.
@@ -595,9 +632,15 @@ export function createApp() {
       if (!variant.draw(state)) notice = variant.drawRefusal?.(state) ?? ''
     },
     onSendToFoundation: (pileId) => variant.sendToFoundation(state, pileId),
-    onChange: apply,
+    onChange: () => {
+      if (settings.vibrate && state.moves !== movesSeen) vibrate('landed')
+      apply()
+    },
     onSelect: markPlayable,
     onRefuse: (reason) => status.setMessage(reason),
+    onReject: () => {
+      if (settings.vibrate) vibrate('refused')
+    },
     isBlocked: () => cascade.running,
   })
 
@@ -642,6 +685,8 @@ export function createApp() {
       field('checkbox', 'timed', 'Timed game', settings.timed),
       field('checkbox', 'statusBar', 'Status bar', settings.statusBar),
       field('checkbox', 'outlineDragging', 'Outline dragging', settings.outlineDragging),
+      field('checkbox', 'largePrint', 'Large print on small cards', settings.largePrint),
+      ...(canVibrate() ? [field('checkbox', 'vibrate', 'Vibrate', settings.vibrate)] : []),
     ]
     body.append(...variant.options.build(settings, common))
 
@@ -668,6 +713,9 @@ export function createApp() {
       timed: checkbox('timed'),
       statusBar: checkbox('statusBar'),
       outlineDragging: checkbox('outlineDragging'),
+      largePrint: checkbox('largePrint'),
+      // Only offered where there is something to vibrate.
+      vibrate: canVibrate() ? checkbox('vibrate') : settings.vibrate,
       ...variant.options.read({ radio, checkbox }, settings),
     }
 
@@ -691,6 +739,7 @@ export function createApp() {
     // apply() only ever starts an auto-finish, so one already playing has to be stopped here.
     if (!autoFinishOn()) stopAutoFinish()
     status.setVisible(settings.statusBar)
+    board.applySettings(settings)
 
     if (needsDeal) deal()
     else apply()
@@ -887,6 +936,13 @@ export function createApp() {
   elements.minimise.addEventListener('mousedown', (event) => event.preventDefault())
   elements.minimise.addEventListener('click', boss.open)
 
+  // The buttons a touch screen has under the board. They leave focus alone, as Minimise does.
+  for (const button of [elements.undo, elements.deal]) {
+    button.addEventListener('mousedown', (event) => event.preventDefault())
+  }
+  elements.undo.addEventListener('click', undoMove)
+  elements.deal.addEventListener('click', askNewGame)
+
   // --- menus and keys --------------------------------------------------------------------
 
   const menus = createMenuBar(elements.menubar, [
@@ -980,6 +1036,7 @@ export function createApp() {
   // Stop the cascade on any deliberate interaction, the way the original did.
   elements.board.addEventListener('pointerdown', () => {
     if (cascade.running) cascade.stop()
+    keepAwake()
   })
 
   // --- start -----------------------------------------------------------------------------

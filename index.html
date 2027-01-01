@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Solitaire and other card games, the way Windows played them. Installable and playable offline." />
-    <meta name="theme-color" content="#008000" />
+    <meta name="theme-color" content="#000080" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="CARDS.DLL" />
@@ -36,6 +36,11 @@
         </p>
         <div class="visually-hidden" id="announcer" aria-live="polite"></div>
       </main>
+
+      <div class="toolbar" role="toolbar" aria-label="Game">
+        <button type="button" class="button toolbar__button" id="tool-undo">Undo</button>
+        <button type="button" class="button toolbar__button" id="tool-deal">New Game</button>
+      </div>
 
       <div class="statusbar" id="statusbar">
         <span class="statusbar__cell" id="status-score"></span>

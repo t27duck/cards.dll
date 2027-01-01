@@ -31,6 +31,8 @@ const keyFor = (base, gameId) => (gameId === 'klondike' ? base : `${base}.${game
  * @property {boolean} timed
  * @property {boolean} statusBar
  * @property {boolean} outlineDragging drag an outline instead of the card itself
+ * @property {boolean} largePrint draw small cards with larger numbers and suits
+ * @property {boolean} vibrate buzz as cards land, on a device that can
  * @property {boolean} autoFinish play the rest of the game once no face-down cards remain
  * @property {string} cardBack slug of the chosen back, e.g. `robot`
  * @property {string} game which game is being played, e.g. `klondike`
@@ -53,6 +55,8 @@ export const DEFAULT_SETTINGS = {
   timed: false,
   statusBar: true,
   outlineDragging: false,
+  largePrint: true,
+  vibrate: true,
   autoFinish: true,
   cardBack: 'fish-blue',
   game: 'klondike',

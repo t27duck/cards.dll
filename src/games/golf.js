@@ -36,6 +36,7 @@ const GAP_X_MAX = 0.4 // and the furthest they spread on a board wider than they
 const MARGIN_X = 0.2 // at each side of the board, of card width
 const PAD_Y = 0.1 // above and below, of card height
 const FAN = 0.19 // between the cards of a column, of card height: enough to show each corner
+const FAN_MAX = 0.35 // and the furthest they spread, on a board with height to spare
 const ROW_GAP = 0.5 // the least room between a full column and the stock, of card height
 const COUNT_H = 0.3 // the stock's count underneath it, of card height
 const WASTE_GAP = 0.28 // between the stock and the waste, of card width
@@ -73,7 +74,10 @@ export function golfLayout(width, height) {
     piles[id] = { x: left + index * (cardW + gapX), y: originY }
   })
 
-  const lowest = originY + cardH * (1 + (COLUMN_SIZE - 1) * FAN + ROW_GAP)
+  // A phone held upright has height to spare, so the columns open up to show more of each card.
+  const spare = Math.max(0, height / cardH - tall)
+  const share = Math.min(FAN_MAX, FAN + spare / (COLUMN_SIZE - 1))
+  const lowest = originY + cardH * (1 + (COLUMN_SIZE - 1) * share + ROW_GAP)
   const bottomY = Math.max(lowest, height - originY - cardH * (1 + COUNT_H))
   piles.stock = { x: left, y: bottomY }
   piles.waste = { x: left + cardW * (1 + WASTE_GAP), y: bottomY }
@@ -81,7 +85,7 @@ export function golfLayout(width, height) {
   // The cards left in the stock, counted underneath it.
   const panel = { x: left, y: bottomY + cardH, width: cardW, height: cardH * COUNT_H }
 
-  const fan = cardH * FAN
+  const fan = cardH * share
   return { cardW, cardH, gapX, fanUp: fan, fanDown: fan, wasteFan: 0, piles, panel }
 }
 

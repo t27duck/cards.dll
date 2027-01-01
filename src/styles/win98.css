@@ -79,6 +79,9 @@ body {
   height: 100dvh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
+  /* Behind a phone's status bar, where the page runs under it, the title bar carries on up. */
+  background: linear-gradient(90deg, var(--title-from), var(--title-to)) top / 100%
+    env(safe-area-inset-top, 0px) no-repeat;
 }
 
 /* --- Title bar ------------------------------------------------------------------------ */
@@ -289,20 +292,39 @@ body {
   display: none;
 }
 
-/*
- * A phone held upright cannot fit three fixed cells and still leave the message room to read, so
- * the game number -- the one cell that changes only between deals -- gives way whenever the score
- * or the clock is showing. On its own it still fits.
- */
-@media (max-width: 480px) {
-  .statusbar[data-crowded] .statusbar__cell--game {
-    display: none;
-  }
-}
-
 .statusbar__cell--wide {
   flex: 1 1 auto;
   min-width: 0;
+}
+
+/*
+ * A phone held upright has no width for the message beside the other cells, but height to spare,
+ * so the message gets a line of its own. Its height never depends on what it says, as the board
+ * would resize, and every card move, each time it changed. Games that talk the player through
+ * their turns have longer things to say, and get two lines.
+ */
+@media (max-width: 480px) {
+  .statusbar {
+    flex-wrap: wrap;
+  }
+
+  .statusbar__cell {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .statusbar__cell--wide {
+    --lines: 1;
+    flex: 0 0 100%;
+    height: calc(var(--lines) * 1.3em + 0.4em + 2px);
+    font-size: 0.85em;
+    line-height: 1.3;
+    white-space: normal;
+  }
+
+  .statusbar[data-prompts] .statusbar__cell--wide {
+    --lines: 2;
+  }
 }
 
 /*
@@ -406,6 +428,75 @@ body {
 
   .menu__separator {
     margin: 0.22em 0.2em;
+  }
+}
+
+/* --- Toolbar --------------------------------------------------------------------------- */
+
+/* Undo and New Game, by the thumb of whoever is holding the phone. A mouse has the menus. */
+.toolbar {
+  display: none;
+}
+
+@media (any-pointer: coarse) {
+  .toolbar {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 0.4em;
+    padding: 0.3em 0.2em 0.1em;
+    background: var(--face);
+  }
+
+  .toolbar__button {
+    --pad-y: 0.6em;
+    flex: 1 1 0;
+  }
+
+  .toolbar__button[hidden] {
+    display: none;
+  }
+
+  .toolbar__button:disabled {
+    color: var(--shadow);
+    text-shadow: 1px 1px 0 var(--highlight);
+  }
+}
+
+/*
+ * A phone on its side: the menus, the title and the buttons share one row, and the height of the
+ * other goes to the cards.
+ */
+@media (any-pointer: coarse) and (max-height: 520px) and (min-width: 560px) {
+  .window {
+    display: grid;
+    grid-template: "menu title tools" auto "board board board" minmax(0, 1fr) "status status status" auto / auto minmax(0, 1fr) auto;
+  }
+
+  .window > .titlebar {
+    grid-area: title;
+  }
+
+  .window > .menubar {
+    grid-area: menu;
+  }
+
+  .window > .toolbar {
+    grid-area: tools;
+    padding: 0 0.2em;
+  }
+
+  .window > .board {
+    grid-area: board;
+  }
+
+  .window > .statusbar {
+    grid-area: status;
+  }
+
+  .toolbar__button {
+    --pad-y: 0.3em;
+    min-width: 6em;
+    white-space: nowrap;
   }
 }
 

@@ -39,6 +39,7 @@ const GAP_X = 0.05 // between cards in a row, of card width: the pyramid's cards
 const MARGIN_X = 0.12 // at each side of the board, of card width
 const PAD_Y = 0.1 // above and below, of card height
 const ROW_STEP = 0.42 // how far each row of the pyramid sits below the last, of card height
+const ROW_STEP_MAX = 0.85 // and the furthest it may, on a board with height to spare
 const WASTE_FAN = 0.2 // between the waste's fanned cards in draw three, of card width
 const MAX_CARD_W = 170
 const MIN_CARD_W = 26
@@ -77,6 +78,10 @@ export function pyramidLayout(width, height, drawCount) {
   const gapX = cardW * GAP_X
   const step = cardW + gapX
   const originY = cardH * PAD_Y
+  // A phone held upright has far more height than cards this wide can use, so the rows open up
+  // to show more of each covered card and give a finger more to hit.
+  const spare = height / cardH - tall
+  const rowStep = Math.min(ROW_STEP_MAX, ROW_STEP + Math.max(0, spare) / (ROWS - 1))
 
   /** @type {Record<string, { x: number, y: number }>} */
   const piles = {}
@@ -84,7 +89,7 @@ export function pyramidLayout(width, height, drawCount) {
     const rowWidth = ids.length * step - gapX
     const left = (width - rowWidth) / 2
     ids.forEach((id, place) => {
-      piles[id] = { x: left + place * step, y: originY + row * ROW_STEP * cardH }
+      piles[id] = { x: left + place * step, y: originY + row * rowStep * cardH }
     })
   })
 

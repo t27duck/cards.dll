@@ -36,6 +36,7 @@ const GAP_X = 0 // between cards side by side: as in Windows, the base runs edge
 const MARGIN_X = 0.06 // at each side of the board, of card width
 const PAD_Y = 0.1 // above and below, of card height
 const ROW_STEP = 0.43 // how far each row of the peaks sits below the last, of card height
+const ROW_STEP_MAX = 0.85 // and the furthest it may, on a board with height to spare
 const ROW_GAP = 0.13 // between the base and the stock and waste, of card height
 const MAX_CARD_W = 170
 const MIN_CARD_W = 26
@@ -68,6 +69,10 @@ export function tripeaksLayout(width, height) {
   const step = cardW + gapX
   const left = (width - (across * step - gapX)) / 2
   const originY = cardH * PAD_Y
+  // A phone held upright has far more height than cards this wide can use, so the rows open up
+  // to show more of each covered card and give a finger more to hit.
+  const spare = height / cardH - tall
+  const rowStep = Math.min(ROW_STEP_MAX, ROW_STEP + Math.max(0, spare) / (ROW_SIZES.length - 1))
 
   /** @param {number} at */
   const x = (at) => left + at * step
@@ -75,9 +80,9 @@ export function tripeaksLayout(width, height) {
   /** @type {Record<string, { x: number, y: number }>} */
   const piles = {}
   PEAK_IDS.forEach((id, position) => {
-    piles[id] = { x: x(ACROSS[position]), y: originY + rowAndPlace(position).row * ROW_STEP * cardH }
+    piles[id] = { x: x(ACROSS[position]), y: originY + rowAndPlace(position).row * rowStep * cardH }
   })
-  const bottomY = originY + cardH * (1 + (ROW_SIZES.length - 1) * ROW_STEP + ROW_GAP)
+  const bottomY = originY + cardH * (1 + (ROW_SIZES.length - 1) * rowStep + ROW_GAP)
   piles.stock = { x: x(STOCK_ACROSS), y: bottomY }
   piles.waste = { x: x(WASTE_ACROSS), y: bottomY }
 

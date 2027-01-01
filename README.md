@@ -122,6 +122,9 @@ regenerates it — edit an SVG there and the change ships.
   54 cards laid out 9 across and 6 down, in the order spades A–K, hearts, clubs, diamonds, then
   two unused jokers. Each occupies a 750×1050 box and is drawn entirely in paths, with no text
   and no fonts, so a card file is self-contained.
+- **Large-print faces** (`src/assets/cards-large/`) are the same cards with the rank and suit about
+  twice the size, made from the ordinary faces' own shapes. `src/ui/board.js` swaps them in when the
+  cards are small, as on a phone held upright.
 - **Backs** (`src/assets/backs/`) are the eight original designs. Each is a 71×96 grid of flat
   colour, redrawn as one SVG path per colour so it scales to any size without blurring rather
   than being an upscaled bitmap.
@@ -144,6 +147,7 @@ and its own statistics, so switching never loses a game.
 - **Double-click** or **right-click** a card to send it to a foundation.
 - **Tap** a card and then tap where it should go — the way to play on a touch screen.
 - Click the deck to turn cards; click the empty deck to turn the waste back over.
+- On a touch screen, **Undo** and **New Game** have buttons within reach of a thumb.
 - `F1` opens Help, `F2` deals a new game, `Ctrl+Z` takes a move back.
 - `F4` is the boss key: it hides the game behind a spreadsheet and pauses it. `F4` again, or the
   spreadsheet's close button, brings it back. The minimise button works too. The cells can be

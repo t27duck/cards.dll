@@ -64,11 +64,27 @@ test('a timed, scored game still shows the game number', async ({ page }) => {
   await expect(page.locator('#status-score')).toHaveText('Score: 0')
   await expect(page.locator('#status-time')).toHaveText('Time: 0:00')
   await expect(page.locator('#status-game')).toHaveText(`Game #${gameNumber}`)
+  await expect(page.locator('#status-game')).toBeVisible()
+})
 
-  // A phone held upright gives the room to the message instead.
-  const narrow = (page.viewportSize()?.width ?? Infinity) <= 480
-  if (narrow) await expect(page.locator('#status-game')).toBeHidden()
-  else await expect(page.locator('#status-game')).toBeVisible()
+test('small cards are in large print unless it is turned off', async ({ page }) => {
+  const face = page.locator('.card__face').first()
+  const ordinary = await face.evaluate((/** @type {HTMLImageElement} */ node) => node.src)
+
+  await page.setViewportSize({ width: 411, height: 870 })
+  await expect.poll(() => face.evaluate((/** @type {HTMLImageElement} */ node) => node.naturalWidth)).toBe(750)
+  const large = await face.evaluate((/** @type {HTMLImageElement} */ node) => node.src)
+
+  await setOptions(page, { 'Large print on small cards': false })
+  const off = await face.evaluate((/** @type {HTMLImageElement} */ node) => node.src)
+  expect(off).not.toBe(large)
+
+  // A big board never uses it, whatever the option says.
+  await setOptions(page, { 'Large print on small cards': true })
+  await expect(face).toHaveAttribute('src', new RegExp(large.split('/').pop() ?? ''))
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect.poll(() => face.evaluate((/** @type {HTMLImageElement} */ node) => node.src)).toBe(off)
+  if (ordinary !== large) expect(ordinary).toBe(off)
 })
 
 test('with scoring and the clock off, the game number shows on every screen', async ({ page }) => {
