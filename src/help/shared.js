@@ -23,7 +23,8 @@ export const SHARED_TOPICS = [
       <p>In TriPeaks, Golf, Hearts and Crazy Eights, a single click or tap plays the card. So it does
         for a King in Pyramid.</p>
       <h3>Changing your mind</h3>
-      <p>Choose <b>Undo</b> from the Game menu, or press <kbd>Ctrl+Z</kbd>. You can keep going, all
+      <p>Choose <b>Undo</b> from the Game menu, or press <kbd>Ctrl+Z</kbd>. A touch screen has
+        an Undo button as well. You can keep going, all
         the way back to the deal. Hearts and Crazy Eights are the games without it.</p>
       <p>See also: [[keyboard|Using the Keyboard]]</p>`,
   },
@@ -55,7 +56,8 @@ export const SHARED_TOPICS = [
     title: 'Dealing and Choosing Games',
     html: `
       <h3>To deal a new game</h3>
-      <p>Choose <b>Deal</b> from the Game menu, or press <kbd>F2</kbd>. If you had made a move, the
+      <p>Choose <b>Deal</b> from the Game menu, or press <kbd>F2</kbd>. On a touch screen, you can tap
+        New Game instead. If you had made a move, the
         game you leave counts as a loss in your [[statistics|statistics]].</p>
       <h3>To play a particular deal</h3>
       <p>Choose <b>Select Game</b> from the Game menu and enter a [[?game-number|game number]] from
@@ -90,6 +92,9 @@ export const SHARED_TOPICS = [
         <dt>Large print on small cards</dt>
         <dd>Draws the cards with bigger numbers and suits when they are small, as on a phone. Hearts
           and Crazy Eights always use the ordinary cards.</dd>
+        <dt>Vibrate</dt>
+        <dd>Gives a short buzz as a card lands, and a double one when it cannot go there. Only on
+          devices that can.</dd>
       </dl>`,
   },
   {

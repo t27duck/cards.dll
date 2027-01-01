@@ -431,6 +431,75 @@ body {
   }
 }
 
+/* --- Toolbar --------------------------------------------------------------------------- */
+
+/* Undo and New Game, by the thumb of whoever is holding the phone. A mouse has the menus. */
+.toolbar {
+  display: none;
+}
+
+@media (any-pointer: coarse) {
+  .toolbar {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 0.4em;
+    padding: 0.3em 0.2em 0.1em;
+    background: var(--face);
+  }
+
+  .toolbar__button {
+    --pad-y: 0.6em;
+    flex: 1 1 0;
+  }
+
+  .toolbar__button[hidden] {
+    display: none;
+  }
+
+  .toolbar__button:disabled {
+    color: var(--shadow);
+    text-shadow: 1px 1px 0 var(--highlight);
+  }
+}
+
+/*
+ * A phone on its side: the menus, the title and the buttons share one row, and the height of the
+ * other goes to the cards.
+ */
+@media (any-pointer: coarse) and (max-height: 520px) and (min-width: 560px) {
+  .window {
+    display: grid;
+    grid-template: "menu title tools" auto "board board board" minmax(0, 1fr) "status status status" auto / auto minmax(0, 1fr) auto;
+  }
+
+  .window > .titlebar {
+    grid-area: title;
+  }
+
+  .window > .menubar {
+    grid-area: menu;
+  }
+
+  .window > .toolbar {
+    grid-area: tools;
+    padding: 0 0.2em;
+  }
+
+  .window > .board {
+    grid-area: board;
+  }
+
+  .window > .statusbar {
+    grid-area: status;
+  }
+
+  .toolbar__button {
+    --pad-y: 0.3em;
+    min-width: 6em;
+    white-space: nowrap;
+  }
+}
+
 /* --- Buttons and dialogs --------------------------------------------------------------- */
 
 .button {

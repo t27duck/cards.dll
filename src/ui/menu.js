@@ -3,6 +3,8 @@
  * keyboard as well as the mouse. F10, or Alt on its own, opens the first menu from the keyboard.
  */
 
+import { onBack } from './touch.js'
+
 /**
  * @typedef {object} MenuItem
  * @property {string} [label]
@@ -36,11 +38,15 @@ export function createMenuBar(bar, menus) {
    * @type {HTMLElement|null}
    */
   let returnFocus = null
+  /** Stops a phone's Back from closing the menu. */
+  let releaseBack = () => {}
 
   /** @type {Map<string, HTMLButtonElement>} */
   const buttons = new Map()
 
   function close() {
+    releaseBack()
+    releaseBack = () => {}
     openList?.remove()
     openButton?.setAttribute('aria-expanded', 'false')
     openList = null
@@ -145,6 +151,7 @@ export function createMenuBar(bar, menus) {
     openList = list
     openButton = button
     openMenu = menu
+    releaseBack = onBack(close)
   }
 
   for (const menu of menus) {

@@ -6,6 +6,7 @@
  * dragged and resized, and fills the screen on a phone. While it has focus its keys are its own:
  * none of them reach the game, where F2 would deal and Ctrl+Z would undo.
  */
+import { onBack } from './touch.js'
 import { CONTENTS, buildBook, expandLinks } from '../help/book.js'
 
 /** @typedef {import('../games/variant.js').Variant} Variant */
@@ -144,11 +145,15 @@ export function createHelpWindow({ host, getVariant }) {
     root.style.top = `${Math.max(0, Math.min(top, bottom))}px`
   }
 
+  /** Stops a phone's Back from closing the window. */
+  let releaseBack = () => {}
+
   /** @param {string} [topicId] */
   function open(topicId = CONTENTS) {
     if (root.hidden) {
       returnFocus = document.activeElement
       root.hidden = false
+      releaseBack = onBack(close)
       trail = []
       current = book.topics.some((topic) => topic.id === topicId) ? topicId : CONTENTS
       render()
@@ -164,6 +169,7 @@ export function createHelpWindow({ host, getVariant }) {
   function close() {
     if (root.hidden) return
     closePopup()
+    releaseBack()
     root.hidden = true
     if (returnFocus instanceof HTMLElement && returnFocus.isConnected) {
       returnFocus.focus({ preventScroll: true })
